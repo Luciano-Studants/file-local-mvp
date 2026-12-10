@@ -1,4 +1,4 @@
-# Arquivo Local — 0.9.42-phase2-dev
+# Arquivo Local — 0.9.52-phase2-dev
 
 Utilitário desktop experimental, local e Windows-only, baseado educacionalmente na edição Desktop do Open Tangerine. O projeto é independente e não usa logotipos da ferramenta de referência. Licença GPL-3.0-only; consulte `LICENSE`, `NOTICE` e `THIRD_PARTY_NOTICES.md`. A identidade visual segue um design system quente: rodas em vidro pêssego com fatia ativa laranja, chips, sliders e amostras de cor.
 
