@@ -3,6 +3,7 @@
 ## Novidades da 0.9.52
 - Versão do app corrigida: `engine.VERSION` tinha ficado em 0.9.42 enquanto o Áudio chegou à 0.9.51 (afetava o rótulo da janela e o nome do ZIP/instalador). `tests/test_version.py` impede que volte a divergir.
 - Dependências: pypdfium2 5.15.2 (PDFium 159.0.8149.0), onnxruntime 1.32.0, numpy 2.5.5, pillow-heif 1.9.0 (libheif 1.23.7), PySide6-Essentials e shiboken6 6.12.1; textos de licença trocados pelos dos wheels de Windows.
+- pypdf 7.3.1 (versão principal; só `add_js` deixou de existir, usado apenas nos testes e na suíte de qualidade) e cryptography 51.0.1.
 - Verificado no Linux; Windows depende da CI do PR.
 
 # Arquivo Local 0.9.51-phase2-dev — Portão B do Áudio

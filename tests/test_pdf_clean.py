@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject, TextStringObject
 from pypdf.generic import DictionaryObject, NameObject, TextStringObject
 from PySide6.QtWidgets import QApplication
 
@@ -27,6 +28,15 @@ NEEDS_PDFIUM = unittest.skipUnless(pdfinfo.preview_available(), 'pypdfium2 não 
 CLEAN = 'Clean PDF'
 
 
+def add_document_js(writer, code):
+    """Script de documento em /Names/JavaScript (o add_js do pypdf saiu na versão 7)."""
+    action = writer._add_object(DictionaryObject({NameObject('/S'): NameObject('/JavaScript'), NameObject('/JS'): TextStringObject(code)}))
+    names = writer.root_object.get('/Names')
+    if names is None:
+        names = writer.root_object[NameObject('/Names')] = DictionaryObject()
+    names.get_object()[NameObject('/JavaScript')] = DictionaryObject({NameObject('/Names'): ArrayObject([TextStringObject('script'), action])})
+
+
 class Base(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(); self.root = Path(self.temp.name); self.addCleanup(self.temp.cleanup)
@@ -35,7 +45,7 @@ class Base(unittest.TestCase):
         writer = PdfWriter(); writer.add_blank_page(200, 200); writer.add_blank_page(200, 200)
         if info: writer.add_metadata({'/Title': 'Contrato', '/Author': 'Fulano Segredo', '/Creator': 'Word', '/Custom': 'valor'})
         if attach: writer.add_attachment('anexo-secreto.txt', b'conteudo')
-        if js: writer.add_js('app.alert("ola-script")')
+        if js: add_document_js(writer, 'app.alert("ola-script")')
         if xmp:
             from pypdf.generic import DecodedStreamObject
             stream = DecodedStreamObject(); stream.set_data(b'<x:xmpmeta><rdf:li>Fulano XMP</rdf:li><dc:creator><rdf:Seq><rdf:li>Autora XMP</rdf:li></rdf:Seq></dc:creator></x:xmpmeta>')
