@@ -72,3 +72,5 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 - Cada PR: só a camada 1 (automática).
 - Fim de categoria (Portão B): camadas 1 + 2 + 3, nas duas plataformas; os resultados de cada sistema valem separadamente.
 - Antes de uma versão (tag `v*`): camada 3 completa + «Build Windows».
+
+- Mover (0.9.60): mover um arquivo para outra pasta e para outro disco/pendrive; recusar na confirmação e conferir que nada saiu; mover para uma pasta que já tem o mesmo nome (deve virar `-2`).

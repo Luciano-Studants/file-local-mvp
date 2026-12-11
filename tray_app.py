@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import threading
 import time
 from collections import deque
 from threading import Event
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QThread, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
-from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
+from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
 from engine import VERSION, OPERATIONS, COLLAGE_MAX, ConversionError, batch_rename_options, batch_target_ok, create_batch_folder, loss_report
 from capabilities import describe_capabilities, probe_capabilities
@@ -23,6 +24,7 @@ from ipc import PathServer
 from file_actions import format_path_lines, terminal_directory, validate_selection
 from shelf import FileShelf
 import formtools
+import movefiles
 import tool_registry
 from workspace_panel import FeaturePanel
 
@@ -87,6 +89,10 @@ class ConversionTask(QThread):
             self.completed.emit(False, 'Cancelado pelo usuário; nenhuma saída parcial foi publicada.', [])
         except Exception as error:
             self.completed.emit(False, str(error), [])
+
+
+class _MoveDone(QObject):
+    finished = Signal(str)
 
 
 class JobController(QObject):
@@ -283,6 +289,8 @@ class TrayApplication:
         self._middle_was_down = False
         self.tray = self._create_tray()
         self.controller.tray = self.tray
+        self.move_done = _MoveDone()
+        self.move_done.finished.connect(lambda message: self.controller.notify('Arquivo Local', message))
 
         self.poller = QTimer()
         self.poller.setInterval(35)
@@ -450,6 +458,27 @@ class TrayApplication:
         self.radial_mode = 'global'
         self.radial.show_at_cursor()
 
+    def move_selection(self, paths: list[str]):
+        """Mover é a única ação que tira o original do lugar: escolhe a pasta, confirma e só então move (fora da thread da interface)."""
+        destination = QFileDialog.getExistingDirectory(None, 'Mover para qual pasta?', os.path.dirname(paths[0]))
+        if not destination:
+            return
+        names = '\n'.join(os.path.basename(path) for path in paths[:8]) + (f'\n… mais {len(paths) - 8}' if len(paths) > 8 else '')
+        question = f'Mover {len(paths)} arquivo(s) para\n{destination}?\n\n{names}\n\nEles deixam de existir na pasta atual.'
+        buttons = QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No
+        if QMessageBox.question(None, 'Mover arquivos', question, buttons, QMessageBox.StandardButton.No) != QMessageBox.StandardButton.Yes:
+            return
+        signal = self.move_done
+
+        def work():
+            try:
+                moved = movefiles.move(paths, destination)
+                signal.finished.emit(f'{len(moved)} arquivo(s) movido(s).')
+            except movefiles.MoveError as error:
+                signal.finished.emit(f'{error} ({len(error.moved)} já movido(s).)' if error.moved else str(error))
+
+        threading.Thread(target=work, name='mover-arquivos').start()
+
     def handle_global_action(self, paths: list[str], action: RadialAction):
         try:
             checked = validate_selection(paths)
@@ -474,6 +503,9 @@ class TrayApplication:
                 key = action.target.removeprefix('__capability_')
                 _available, reason = self.controller.capabilities.get(key, (False, 'Capacidade não verificada.'))
                 self.controller.notify('Arquivo Local', f'Ação indisponível: {reason}')
+                return
+            if action.target == '__move__':
+                self.move_selection(checked)
                 return
             if action.target == '__copy_paths__':
                 QApplication.clipboard().setText(format_path_lines(checked))
