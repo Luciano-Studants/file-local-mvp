@@ -76,8 +76,8 @@ class AiRegistryTests(unittest.TestCase):
 
     def test_licenses_are_bundled(self):
         folder = Path(__file__).resolve().parents[1] / 'licenses'
-        for name in ('pypdfium2-5.13.0-LICENSE.txt', 'pypdfium2_5.13.0-LICENSES_bundled.txt'): self.assertTrue((folder / name).is_file(), name)
-        self.assertIn('pdfium', (folder / 'pypdfium2_5.13.0-LICENSES_bundled.txt').read_text(encoding='utf8').lower())
+        for name in ('pypdfium2-5.15.2-LICENSE.txt', 'pypdfium2_5.15.2-LICENSES_bundled.txt'): self.assertTrue((folder / name).is_file(), name)
+        self.assertIn('pdfium', (folder / 'pypdfium2_5.15.2-LICENSES_bundled.txt').read_text(encoding='utf8').lower())
 
     def test_ui_lists_include_ai(self):
         import radial_menu, workspace_panel

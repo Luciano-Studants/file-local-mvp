@@ -35,6 +35,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 import numpy as np
 from PIL import Image, ImageChops, ImageCms, ImageDraw, ImageFont, ImageOps
+from pypdf.generic import ArrayObject, DictionaryObject, NameObject, TextStringObject
 
 import engine
 import ocr
@@ -48,6 +49,15 @@ WORK = Path(tempfile.mkdtemp(prefix='quality-suite-'))
 
 
 # ───────────────────────── medidas ─────────────────────────
+def add_document_js(writer, code):
+    """Script de documento em /Names/JavaScript (o add_js do pypdf saiu na versão 7)."""
+    action = writer._add_object(DictionaryObject({NameObject('/S'): NameObject('/JavaScript'), NameObject('/JS'): TextStringObject(code)}))
+    names = writer.root_object.get('/Names')
+    if names is None:
+        names = writer.root_object[NameObject('/Names')] = DictionaryObject()
+    names.get_object()[NameObject('/JavaScript')] = DictionaryObject({NameObject('/Names'): ArrayObject([TextStringObject('script'), action])})
+
+
 def arr(image, mode='RGB'):
     return np.asarray(image.convert(mode), dtype=np.float64)
 
@@ -686,7 +696,7 @@ def write_pdf_corpus(folder):
     (folder / '200-paginas.pdf').write_bytes(text_pdf_bytes([[f'Página {n}', 'Texto de preenchimento'] for n in range(1, 201)], 300, 400)); files['p200'] = folder / '200-paginas.pdf'
     (folder / '201-paginas.pdf').write_bytes(text_pdf_bytes([[f'Página {n}'] for n in range(1, 202)], 200, 200)); files['p201'] = folder / '201-paginas.pdf'
     (folder / 'pagina-gigante.pdf').write_bytes(text_pdf_bytes([['Página gigante']], 14400, 14400)); files['giant'] = folder / 'pagina-gigante.pdf'
-    active = PdfWriter(clone_from=PdfReader(io.BytesIO(text_pdf_bytes(PDF_LINES)))); active.add_js('app.alert("oi");'); active.add_attachment('nota.txt', b'anexo'); active.add_metadata({'/Author': 'Autor Teste'})
+    active = PdfWriter(clone_from=PdfReader(io.BytesIO(text_pdf_bytes(PDF_LINES)))); add_document_js(active, 'app.alert("oi");'); active.add_attachment('nota.txt', b'anexo'); active.add_metadata({'/Author': 'Autor Teste'})
     with (folder / 'js-anexos.pdf').open('wb') as handle: active.write(handle)
     files['js'] = folder / 'js-anexos.pdf'
     (folder / 'girado-cropbox.pdf').write_bytes(text_pdf_bytes(PDF_LINES, rotations=(90, 0, 270), cropbox=(50, 100, 500, 700))); files['rotated'] = folder / 'girado-cropbox.pdf'

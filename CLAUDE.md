@@ -1,6 +1,6 @@
 # Arquivo Local — guia para o Claude (e para quem desenvolve)
 
-Conversor/ferramentas de arquivos **offline** para Windows 10/11 (também roda em Linux). Python 3.12/3.13 + PySide6 + Pillow + pypdf + pypdfium2 + cryptography. Licença GPL-3.0-only. **Interface, mensagens e documentação em português do Brasil.**
+Conversor/ferramentas de arquivos **offline** para Windows 10/11 (também roda em Linux). Python 3.12/3.13 + PySide6 + Pillow + pypdf + pypdfium2 + cryptography + FFmpeg (externo, build LGPL no pacote). Licença GPL-3.0-only. **Interface, mensagens e documentação em português do Brasil.**
 
 ## Regras que não mudam
 - Originais **nunca** são alterados nem sobrescritos; saída sempre com nome novo (`-2`, `-3`…); nada de arquivo parcial em caso de erro.
@@ -29,15 +29,15 @@ Conversor/ferramentas de arquivos **offline** para Windows 10/11 (também roda e
 - Quirks do pypdf: `PdfWriter(clone_from=…)` mantém objetos órfãos → clonar duas vezes (via BytesIO) para limpar; `writer._info=None` tira o /Info; AES exige `cryptography`.
 
 ## Estado
-- Categorias ativas: **Imagens** e **PDF** (13/13 itens, Portão B aprovado no Linux); **Áudio** em andamento (10/10 ferramentas; Portão B aprovado no Linux). Próximas: Vídeo, Documentos… (ver `docs/`).
-- **Windows:** suíte (998 testes, 26 pulados por falta de Tesseract etc.), smoke e qualidade do PDF passam no CI (windows-latest, Python 3.12) desde 02/11/2026. **Ainda não exercitados no Windows:** PyInstaller, instalador (Inno Setup) e o app empacotado — rode «Build Windows» em Actions. Checklist manual: `windows_acceptance_check.py`.
-- Pendências legais: HEVC/x265, DLLs do Tesseract, pesos U²-Net/DUTS-TR.
+- Categorias entregues: **Imagens**, **PDF** (13/13) e **Áudio** (10/10), as duas últimas com Portão B aprovado (PDF e Áudio rodam na CI em Linux e Windows). Próxima: a definir (ver `docs/`).
+- Versão: `engine.VERSION` precisa acompanhar o cabeçalho do `RELEASE.md` (`tests/test_version.py`).
+- **Ainda não exercitados no Windows:** PyInstaller, instalador (Inno Setup) e o app empacotado (workflow «Build Windows»); checklist manual em `docs/LABORATORIOS.md`.
+- Pendências legais: HEVC/x265, H.264, DLLs do Tesseract, pesos U²-Net/DUTS-TR, patentes AAC/MP3.
+- Prefixos de widget no painel: `ac_ at_ ch_ tr_ nm_ ca_ bl_ vz_` (áudio) e `cp_` (PDF comprimir). Ferramenta de áudio nova entra num grupo de `tool_registry.AUDIO_GROUPS`.
 
 ## Fluxo de trabalho
 1. `git switch -c item-NN-nome` → implementar → `./dev.sh test` ou `.\dev.ps1 test` → PR → CI verde → merge.
 2. Atualizar: README (uma linha), RELEASE (cabeçalho novo), `docs/ARCHITECTURE.md` (item numerado), plano da categoria, checklist do Windows. Registro de continuidade no Project do Claude.
-
-- **Categoria atual: Áudio** (`docs/PLANO-CATEGORIA-AUDIO.md`). Itens 1 (base de mídia, `mediatools.py`), 2 (informações, `audio_stage.py`), 3 (converter, `audioconvert.py`; roda em grupos `AUDIO_GROUPS`), 4 (metadados, `audiotags.py`) 5 (canais, `audiochannels.py`) 6 (cortar, `audiotrim.py` + `audio_wave.py`) 7 (normalizar, `audionorm.py`) 8 (comprimir, `audiocompress.py`) e 9 (bleep, `audiobleep.py`) e 10 (visualizador MP4, `audioviz.py`) entregues; Portão B do Áudio feito no Linux (`quality_suite.py --only audio`); falta o Windows (ver `docs/LABORATORIOS.md`). Próxima categoria: Vídeo. Atenção a nomes de widgets do painel: prefixos `cp_` (PDF comprimir) e `ca_` (áudio comprimir) já existem. Ferramenta de áudio nova entra num grupo de `tool_registry.AUDIO_GROUPS`.
 
 ## Dependências e ambiente
 - `python tools/doctor.py` diagnostica o ambiente (obrigatórios e opcionais). Matriz completa em `docs/DEPENDENCIAS.md`.
