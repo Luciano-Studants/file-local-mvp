@@ -151,10 +151,10 @@ FILTERS_NEEDED = {
 
 
 def parse_filters(text: str) -> set:
-    """Nomes dos filtros da saída de `ffmpeg -filters` (linhas « TSC nome  A->A  descrição»)."""
+    """Nomes dos filtros da saída de `ffmpeg -filters` (linhas « TSC nome  A->A  descrição»; o FFmpeg novo usa só duas marcas)."""
     names = set()
     for line in text.splitlines():
-        match = re.match(r'^\s*[A-Za-z\.\|]{3}\s+(\S+)\s+\S+->\S+\s', line)
+        match = re.match(r'^\s*[A-Za-z\.\|]{2,3}\s+(\S+)\s+\S+->\S+\s', line)
         if match:
             names.add(match.group(1))
     return names
