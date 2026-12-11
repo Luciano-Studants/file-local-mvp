@@ -48,6 +48,7 @@ def probe_capabilities() -> dict[str, Capability]:
         'pdf': (pdf_ok, pdf_reason),
         'audio': (audio_ok, audio_reason),
         'subtitles': (True, 'Só a biblioteca padrão do Python.'),
+        'archives': (True, 'Só a biblioteca padrão do Python.'),
         'desktop_selection': (shell_ok, shell_reason),
         'terminal': (terminal_ok, terminal_reason),
         'clipboard': (True, 'Clipboard Qt local disponível.'),
@@ -58,7 +59,7 @@ def probe_capabilities() -> dict[str, Capability]:
 
 def describe_capabilities(capabilities: dict[str, Capability]) -> str:
     labels = {
-        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'desktop_selection': 'Seleção do Explorer/Desktop',
+        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'desktop_selection': 'Seleção do Explorer/Desktop',
         'terminal': 'Terminal', 'clipboard': 'Clipboard', 'shelf': 'Prateleira', 'shift_f9': 'Shift+F9',
     }
     rows = []

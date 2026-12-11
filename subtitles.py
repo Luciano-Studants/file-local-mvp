@@ -209,14 +209,7 @@ def _write(work: Path, name: str, text: str) -> Path:
 
 def run(target: str, paths: list[Path], job: dict, work: Path) -> tuple[list[tuple[Path, str, str]], list[str]]:
     tool = formtools.BY_TARGET[target]
-    options = {}
-    for field in tool.fields:
-        value = job.get(field.key, field.default)
-        if field.kind == 'choice' and value not in [choice for choice, _label in field.choices]:
-            raise SubtitleError(f'Opção inválida em «{field.label}».')
-        if field.kind == 'int' and (type(value) is not int or not field.minimum <= value <= field.maximum):
-            raise SubtitleError(f'«{field.label}» deve ficar entre {field.minimum} e {field.maximum}.')
-        options[field.key] = value
+    options = formtools.read_options(tool, job)
     if len(paths) < tool.min_files:
         raise SubtitleError(f'Escolha pelo menos {tool.min_files} legendas.')
     loaded = [load(path) for path in paths]

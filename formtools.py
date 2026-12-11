@@ -35,6 +35,7 @@ class FormTool:
     min_files: int = 1
     combine: bool = False           # True: um job recebe todos os arquivos
     module: str = ''
+    any_input: bool = False         # aceita arquivo de qualquer tipo (ex.: compactar)
 
 
 def _choice(key, label, *choices):
@@ -46,6 +47,9 @@ SUB_CONVERT, SUB_SYNC, SUB_FIX, SUB_JOIN, SUB_SPLIT, SUB_CHECK = (
     'Subtitle Convert', 'Subtitle Sync', 'Subtitle Fix', 'Subtitle Join', 'Subtitle Split', 'Subtitle Check')
 
 _SUB_OUT = _choice('sub_format', 'Formato de saída', ('srt', 'SRT'), ('vtt', 'WebVTT'))
+
+ARCHIVE_SUFFIXES = frozenset({'.zip', '.tar', '.gz', '.tgz', '.bz2', '.xz'})
+ARC_PACK, ARC_EXTRACT, ARC_LIST, ARC_TEST = 'Archive Create', 'Archive Extract', 'Archive List', 'Archive Test'
 
 TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CONVERT, 'Converter', 'Converter legenda', 'Converter para SRT, WebVTT ou texto puro', 'Converter legenda', 'text',
@@ -73,11 +77,22 @@ TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CHECK, 'Verificar', 'Verificar legenda', 'Gerar um relatório de problemas', 'Gerar relatório', 'eye',
              'Aponta sobreposições, falas fora de ordem, rápidas demais, longas demais ou vazias. Não altera a legenda.',
              module='subtitles'),
+    FormTool('archives', ARC_PACK, 'Compactar', 'Compactar arquivos', 'Juntar os arquivos escolhidos em um ZIP ou TAR.GZ', 'Compactar', 'compress',
+             'Aceita qualquer tipo de arquivo (até 100 arquivos de até 100 MiB). Pastas ainda não entram.',
+             (_choice('arc_format', 'Formato', ('zip', 'ZIP'), ('tar.gz', 'TAR.GZ')),
+              _choice('arc_level', 'Compressão', ('normal', 'Normal'), ('max', 'Máxima'), ('store', 'Sem compressão'))),
+             combine=True, module='archives', any_input=True),
+    FormTool('archives', ARC_EXTRACT, 'Extrair', 'Extrair arquivo compactado', 'Extrair para uma pasta nova, com checagem de segurança', 'Extrair', 'copy',
+             'Extrai para uma pasta nova «-extraido». Nomes perigosos recusam o arquivo inteiro; links são ignorados.', module='archives'),
+    FormTool('archives', ARC_LIST, 'Listar', 'Listar conteúdo', 'Salvar a lista do que há dentro, sem extrair', 'Listar conteúdo', 'text',
+             'Gera um relatório com nomes e tamanhos. Nada é extraído.', module='archives'),
+    FormTool('archives', ARC_TEST, 'Testar', 'Testar integridade', 'Ler tudo e conferir se o arquivo está íntegro', 'Testar arquivo', 'eye',
+             'Lê cada item até o fim (conferindo as somas) sem gravar o conteúdo.', module='archives'),
 )
 
 BY_TARGET = {tool.target: tool for tool in TOOLS}
 TARGETS = tuple(BY_TARGET)
-CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES}
+CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES}
 
 
 def category_tools(category: str) -> list[FormTool]:
@@ -86,6 +101,19 @@ def category_tools(category: str) -> list[FormTool]:
 
 def category_of_suffix(suffix: str) -> str | None:
     return next((category for category, suffixes in CATEGORY_SUFFIXES.items() if suffix.lower() in suffixes), None)
+
+
+def read_options(tool: FormTool, job: dict) -> dict:
+    """Valida as opções do job contra os campos da ferramenta."""
+    options = {}
+    for field in tool.fields:
+        value = job.get(field.key, field.default)
+        if field.kind == 'choice' and value not in [choice for choice, _label in field.choices]:
+            raise ValueError(f'Opção inválida em «{field.label}».')
+        if field.kind == 'int' and (type(value) is not int or not field.minimum <= value <= field.maximum):
+            raise ValueError(f'«{field.label}» deve ficar entre {field.minimum} e {field.maximum}.')
+        options[field.key] = value
+    return options
 
 
 def option_keys(kind: str) -> frozenset[str]:

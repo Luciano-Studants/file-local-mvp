@@ -60,7 +60,7 @@ CATEGORIES = OrderedDict([
     ('spreadsheets', ('Planilhas', 'Tabelas e dados', False)),
     ('epub', ('EPUB', 'Livros digitais', False)),
     ('subtitles', ('Legendas', 'SRT, VTT, ASS e texto', True)),
-    ('archives', ('ZIP', 'Compactação e extração', False)),
+    ('archives', ('ZIP', 'ZIP, TAR e GZ', True)),
 ])
 
 AUDIO_INFO = tool_registry.AUDIO_INFO      # ferramenta de leitura: não gera arquivo (0.9.43)
@@ -82,7 +82,6 @@ PLANNED_TOOLS = {
     'slides': [('PPTX ↔ PDF', 'Avisos de fidelidade'), ('Exportar slides', 'Imagens ou PDF')],
     'spreadsheets': [('CSV / TSV', 'Separador e codificação'), ('XLSX / ODS', 'Conversão local'), ('Planilha para PDF', 'Prévia antes de exportar')],
     'epub': [('EPUB ↔ texto', 'Conteúdo sem DRM'), ('EPUB para PDF', 'Reflow e limites de layout')],
-    'archives': [('Criar ZIP', 'Compactação segura'), ('Extrair arquivos', 'Bloqueado até o reforço contra traversal e links')],
 }
 
 # alvo do motor, rótulo curto (usado na roda e nos cartões), descrição
@@ -156,7 +155,7 @@ LABELS = {
 }
 LABELS.update({tool.target: tool.title for tool in formtools.TOOLS})
 FUTURE_SUFFIXES = {
-    '.ass': 'subtitles', '.ssa': 'subtitles',
+    '.ass': 'subtitles', '.ssa': 'subtitles', '.tgz': 'archives', '.bz2': 'archives', '.xz': 'archives',
     '.mp4': 'video', '.mkv': 'video', '.mov': 'video', '.mp3': 'audio', '.wav': 'audio', '.flac': 'audio',
     '.docx': 'documents', '.odt': 'documents', '.txt': 'documents', '.pptx': 'slides', '.xlsx': 'spreadsheets',
     '.ods': 'spreadsheets', '.epub': 'epub', '.srt': 'subtitles', '.vtt': 'subtitles', '.zip': 'archives',
@@ -1097,16 +1096,16 @@ class FeaturePanel(QMainWindow):
     def _show_form_stage(self, tool):
         """Categorias de formulário: a prévia lista os arquivos que entram, na ordem, e explica a ferramenta."""
         suffixes = formtools.CATEGORY_SUFFIXES[tool.category]
-        names = [Path(path).name for path in self.files if Path(path).suffix.lower() in suffixes]
+        names = [Path(path).name for path in self.files if tool.any_input or Path(path).suffix.lower() in suffixes]
         listing = '\n'.join(names[:12]) + (f'\n… mais {len(names) - 12}' if len(names) > 12 else '')
-        accepted = ' '.join(sorted(suffixes))
+        accepted = 'qualquer tipo' if tool.any_input else ' '.join(sorted(suffixes))
         self._stage_message(f'{listing}\n\n{tool.help}' if names else f'{tool.help}\n\nAbra ou solte um arquivo ({accepted}).')
 
     def _run_form(self, tool):
         suffixes = formtools.CATEGORY_SUFFIXES[tool.category]
-        files = [path for path in self.files if Path(path).suffix.lower() in suffixes]
+        files = [path for path in self.files if tool.any_input or Path(path).suffix.lower() in suffixes]
         if len(files) < tool.min_files or len(files) != len(self.files):
-            self.status.setText(f'Escolha {"pelo menos " + str(tool.min_files) + " arquivos" if tool.min_files > 1 else "um arquivo"} {" ".join(sorted(suffixes))}, sem outros tipos.')
+            self.status.setText(f'Escolha {"pelo menos " + str(tool.min_files) + " arquivos" if tool.min_files > 1 else "um arquivo"} {"de qualquer tipo" if tool.any_input else " ".join(sorted(suffixes)) + ", sem outros tipos"}.')
             return
         if self.controller.start_job(files, tool.target, self.form_options.values()):
             self.status.setText('Na fila.')
@@ -3595,6 +3594,8 @@ class FeaturePanel(QMainWindow):
             ext = Path(self.files[0]).suffix.lower()
             category = 'images' if ext in IMAGE_SUFFIXES else ('pdf' if ext == '.pdf' else ('audio' if ext in AUDIO_SUFFIXES else None))
             category = category or FUTURE_SUFFIXES.get(ext)
+            if target in formtools.BY_TARGET:
+                category = formtools.BY_TARGET[target].category
             if category:
                 self.select_category(category)
                 if category == 'audio' and not target and ext in AUDIO_SUFFIXES:

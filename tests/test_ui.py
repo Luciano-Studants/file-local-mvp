@@ -51,7 +51,7 @@ class RadialUITests(unittest.TestCase):
         multiple = actions_for_selection([r'C:\Users\Test\one.png', r'C:\Users\Test\two.png'])
         self.assertEqual([a.target for a in flatten_actions(multiple)], ['__tool_collage__', '__tool_onepdf__', '__copy_paths__', '__copy_files__', '__shelf_add__'])
         mixed = actions_for_selection([r'C:\Users\Test\one.png', r'C:\Users\Test\doc.pdf'])
-        self.assertEqual([a.target for a in flatten_actions(mixed)], ['__copy_paths__', '__copy_files__', '__shelf_add__'])
+        self.assertEqual([a.target for a in flatten_actions(mixed)], ['Archive Create', '__copy_paths__', '__copy_files__', '__shelf_add__'])
 
     def test_secondary_radial_is_contextual_for_pdf(self):
         targets=[a.target for a in flatten_actions(actions_for_selection([r'C:\Users\Test\report.pdf']))]

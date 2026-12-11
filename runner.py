@@ -2,8 +2,9 @@
 import json, os, signal, subprocess, sys, tempfile, time
 from pathlib import Path
 from contextlib import ExitStack
-from engine import output_folder, publish, create_pages_folder, output_group_suffix, PDF_LONG_TARGETS, PDF_OCR_TIMEOUT
+from engine import output_folder, publish, publish_tree, create_pages_folder, output_group_suffix, PDF_LONG_TARGETS, PDF_OCR_TIMEOUT
 import tool_registry
+import formtools
 import winjob
 
 class Cancelled(Exception): pass
@@ -60,6 +61,8 @@ def run_job(job,cancel=None,timeout=180,command=None):
                     if stage.parent.resolve()!=job_root.resolve():
                         raise ValueError('O worker devolveu uma saída fora da pasta privada de preparo.')
                     info=stage.lstat()
+                    if job.get('target')==formtools.ARC_EXTRACT and stage.is_dir() and not stage.is_symlink():
+                        published.append(publish_tree(stage,folder,stage.name));continue
                     if not stage.is_file() or stage.is_symlink() or not 0<info.st_size<=512*1024*1024:
                         raise ValueError('O worker devolveu uma saída inválida ou grande demais.')
                     published.append(publish(stage,pages_folder or folder,stage.stem,stage.suffix.lstrip('.')))
