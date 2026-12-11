@@ -13,7 +13,7 @@ from dataclasses import dataclass
 class Field:
     key: str
     label: str
-    kind: str                       # 'choice' | 'int'
+    kind: str                       # 'choice' | 'int' | 'text'
     default: object
     choices: tuple = ()             # ((valor, rótulo), …) para 'choice'
     minimum: int = 0
@@ -56,7 +56,7 @@ DOCUMENT_SUFFIXES = frozenset({'.txt', '.md', '.markdown', '.html', '.htm', '.do
 DOC_CONVERT, DOC_JOIN, DOC_IMAGES, DOC_INFO, DOC_CLEAN, DOC_ENCODE = (
     'Document Convert', 'Document Join', 'Document Images', 'Document Info', 'Document Clean', 'Document Encoding')
 
-_DOC_OUT = _choice('doc_format', 'Formato de saída', ('pdf', 'PDF'), ('docx', 'Word (DOCX)'), ('md', 'Markdown'), ('html', 'HTML'), ('txt', 'Texto puro'))
+_DOC_OUT = _choice('doc_format', 'Formato de saída', ('pdf', 'PDF'), ('docx', 'Word (DOCX)'), ('md', 'Markdown'), ('html', 'HTML'), ('txt', 'Texto puro'), ('epub', 'EPUB'))
 
 SPREADSHEET_SUFFIXES = frozenset({'.csv', '.tsv', '.xlsx', '.ods'})
 SHEET_CONVERT, SHEET_JOIN, SHEET_INFO, SHEET_CLEAN = 'Sheet Convert', 'Sheet Join', 'Sheet Info', 'Sheet Clean'
@@ -65,6 +65,9 @@ _SHEET_OUT = (_choice('sheet_format', 'Formato de saída', ('xlsx', 'Excel (XLSX
               _choice('sheet_delim', 'Separador do CSV', ('semicolon', 'Ponto e vírgula (Excel em português)'), ('comma', 'Vírgula')),
               _choice('sheet_decimal', 'Decimais do CSV', ('comma', 'Vírgula'), ('point', 'Ponto')),
               _choice('sheet_formulas', 'Texto que parece fórmula (CSV)', ('protect', 'Neutralizar (seguro)'), ('keep', 'Manter')))
+
+EPUB_SUFFIXES = frozenset({'.epub'})
+EPUB_CONVERT, EPUB_INFO, EPUB_COVER, EPUB_META = 'Epub Convert', 'Epub Info', 'Epub Cover', 'Epub Metadata'
 
 TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CONVERT, 'Converter', 'Converter legenda', 'Converter para SRT, WebVTT ou texto puro', 'Converter legenda', 'text',
@@ -131,12 +134,22 @@ TOOLS: tuple[FormTool, ...] = (
              (_choice('sheet_trim', 'Espaços sobrando', ('yes', 'Tirar'), ('no', 'Manter')),
               _choice('sheet_empty', 'Linhas e colunas vazias', ('yes', 'Remover'), ('no', 'Manter')),
               _choice('sheet_dup', 'Linhas repetidas', ('no', 'Manter'), ('yes', 'Remover'))), module='spreadsheets'),
+    FormTool('epub', EPUB_CONVERT, 'Converter', 'Converter EPUB', 'Livro sem DRM em PDF, DOCX, Markdown, HTML ou texto', 'Converter livro', 'text',
+             'Leva o texto na ordem do livro. Imagens e aparência não são levadas. Livros com DRM são recusados.',
+             (_choice('epub_format', 'Formato de saída', ('pdf', 'PDF'), ('docx', 'Word (DOCX)'), ('md', 'Markdown'), ('html', 'HTML'), ('txt', 'Texto puro')),), module='epub'),
+    FormTool('epub', EPUB_INFO, 'Informações', 'Informações do EPUB', 'Metadados, contagens e verificação básica', 'Gerar relatório', 'eye',
+             'Mostra título, autor e capítulos e aponta problemas de estrutura.', module='epub'),
+    FormTool('epub', EPUB_COVER, 'Capa', 'Extrair a capa', 'Salvar a imagem de capa do livro', 'Extrair capa', 'image',
+             'Copia a imagem de capa sem recomprimir.', module='epub'),
+    FormTool('epub', EPUB_META, 'Metadados', 'Editar título e autor', 'Corrigir título e autor numa cópia do livro', 'Salvar cópia', 'metadata',
+             'Campo em branco mantém o valor atual.',
+             (Field('epub_title', 'Título', 'text', ''), Field('epub_author', 'Autor', 'text', '')), module='epub'),
 )
 
 BY_TARGET = {tool.target: tool for tool in TOOLS}
 TARGETS = tuple(BY_TARGET)
-CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES}
-CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas'}
+CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES, 'epub': EPUB_SUFFIXES}
+CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB'}
 
 
 def category_tools(category: str) -> list[FormTool]:
@@ -156,6 +169,8 @@ def read_options(tool: FormTool, job: dict) -> dict:
             raise ValueError(f'Opção inválida em «{field.label}».')
         if field.kind == 'int' and (type(value) is not int or not field.minimum <= value <= field.maximum):
             raise ValueError(f'«{field.label}» deve ficar entre {field.minimum} e {field.maximum}.')
+        if field.kind == 'text' and (not isinstance(value, str) or len(value) > 200):
+            raise ValueError(f'«{field.label}» aceita até 200 caracteres.')
         options[field.key] = value
     return options
 

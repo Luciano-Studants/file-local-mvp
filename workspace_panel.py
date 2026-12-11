@@ -58,7 +58,7 @@ CATEGORIES = OrderedDict([
     ('documents', ('Documentos', 'TXT, MD, HTML, DOCX e ODT', True)),
     ('slides', ('Slides', 'Apresentações', False)),
     ('spreadsheets', ('Planilhas', 'CSV, TSV, XLSX e ODS', True)),
-    ('epub', ('EPUB', 'Livros digitais', False)),
+    ('epub', ('EPUB', 'Livros digitais sem DRM', True)),
     ('subtitles', ('Legendas', 'SRT, VTT, ASS e texto', True)),
     ('archives', ('ZIP', 'ZIP, TAR e GZ', True)),
 ])
@@ -79,7 +79,6 @@ PLANNED_TOOLS = {
     'video': [('Cortar trecho', 'Trim com preview'), ('Converter vídeo', 'Formatos e codecs locais'), ('Extrair quadro', 'Snapshot visual'), ('Comprimir vídeo', 'Qualidade e tamanho')],
     'audio': [('Metadados', 'Ver e limpar etiquetas e capa'), ('Canais', 'Mono, estéreo e downmix'), ('Cortar áudio', 'Seleção visual de trecho'), ('Normalizar volume', 'Métricas antes/depois'), ('Comprimir áudio', 'Bitrate e tamanho')],
     'slides': [('PPTX ↔ PDF', 'Avisos de fidelidade'), ('Exportar slides', 'Imagens ou PDF')],
-    'epub': [('EPUB ↔ texto', 'Conteúdo sem DRM'), ('EPUB para PDF', 'Reflow e limites de layout')],
 }
 
 # alvo do motor, rótulo curto (usado na roda e nos cartões), descrição

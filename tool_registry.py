@@ -274,7 +274,7 @@ def all_int_options() -> frozenset[str]:
 
 
 def all_str_options() -> frozenset[str]:
-    return BASE_STR_OPTIONS | formtools.option_keys('choice') | {key for spec in IMAGE_TOOLS for key in spec.str_options}
+    return BASE_STR_OPTIONS | formtools.option_keys('choice') | formtools.option_keys('text') | {key for spec in IMAGE_TOOLS for key in spec.str_options}
 
 
 def all_path_options() -> frozenset[str]:

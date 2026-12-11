@@ -1,3 +1,11 @@
+# Arquivo Local 0.9.57-phase2-dev — Categoria EPUB
+
+## Novidades da 0.9.57
+- Categoria **EPUB** (sem DRM): converter em PDF, DOCX, Markdown, HTML ou texto; informações com verificação básica; extrair a capa; editar título e autor numa cópia.
+- Em Documentos, **Converter** e **Unir** agora também gravam EPUB 3 (um capítulo por título principal).
+- Imagens e aparência do livro não são levadas na conversão. A verificação não substitui o EPUBCheck.
+- Verificado no Linux; Windows depende da CI; falta abrir o EPUB gerado num leitor.
+
 # Arquivo Local 0.9.56-phase2-dev — Categoria Planilhas
 
 ## Novidades da 0.9.56

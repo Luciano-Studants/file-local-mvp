@@ -81,3 +81,5 @@ Registradas em `docs/ADR-*.md`. A decisão sobre linguagem e multiplataforma est
 26. **Documentos (0.9.55):** `documents.py` lê TXT, Markdown (markdown-it), HTML (`html.parser`), DOCX e ODT (zip + defusedxml) para uma lista de blocos e grava TXT, Markdown, HTML, DOCX (OOXML próprio) e PDF (fontes padrão, larguras do pypdf). `textio.py` centraliza a decodificação. `FormTool.folder_output` marca saídas em pasta.
 
 27. **Planilhas (0.9.56):** `spreadsheets.py` lê CSV/TSV (separador detectado, tudo como texto), XLSX (openpyxl somente leitura) e ODS (zip + defusedxml) e grava XLSX, ODS, CSV/TSV e JSON; limite global de células; texto nunca vira fórmula.
+
+28. **EPUB (0.9.57):** `epub.py` segue container → OPF → spine, reaproveita o leitor HTML dos documentos, recusa DRM e caminhos que saem do arquivo, edita título/autor sem reescrever o resto do OPF e cria EPUB 3. `formtools` ganhou o campo `text`.

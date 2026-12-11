@@ -554,7 +554,7 @@ def _html_runs(runs) -> str:
     return out
 
 
-def to_html(blocks, title: str) -> str:
+def html_body(blocks) -> str:
     body, stack = [], []
 
     def close(depth):
@@ -591,9 +591,13 @@ def to_html(blocks, title: str) -> str:
         else:
             body.append(f'<p>{_html_runs(b["runs"])}</p>')
     close(0)
+    return '\n'.join(body)
+
+
+def to_html(blocks, title: str) -> str:
     style = 'body{font-family:sans-serif;max-width:46rem;margin:2rem auto;padding:0 1rem;line-height:1.5}table{border-collapse:collapse}td{border:1px solid #999;padding:.3em .6em}pre{white-space:pre-wrap}'
     return (f'<!doctype html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'">\n'
-            f'<title>{html.escape(title)}</title>\n<style>{style}</style>\n</head>\n<body>\n' + '\n'.join(body) + '\n</body>\n</html>\n')
+            f'<title>{html.escape(title)}</title>\n<style>{style}</style>\n</head>\n<body>\n' + html_body(blocks) + '\n</body>\n</html>\n')
 
 
 _XML_BAD = re.compile('[^\t\n\r\x20-퟿-�\U00010000-\U0010ffff]')
@@ -806,6 +810,9 @@ def write(blocks, kind: str, work: Path, title: str) -> tuple[Path, list[str]]:
     target, notes = work / 'saida', []
     if kind == 'docx':
         to_docx(blocks, target)
+    elif kind == 'epub':
+        import epub
+        epub.create(blocks, target, title)
     elif kind == 'pdf':
         missing = to_pdf(blocks, target)
         if missing:
