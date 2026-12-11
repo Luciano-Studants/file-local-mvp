@@ -1,7 +1,7 @@
 """Formulário Qt gerado a partir de `formtools.FormTool.fields` (uma linha por campo)."""
 from __future__ import annotations
 
-from PySide6.QtWidgets import QComboBox, QFormLayout, QSpinBox, QWidget
+from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QSpinBox, QWidget
 
 
 class FormOptions(QWidget):
@@ -21,6 +21,9 @@ class FormOptions(QWidget):
                 widget = QComboBox()
                 for value, label in field.choices:
                     widget.addItem(label, value)
+            elif field.kind == 'text':
+                widget = QLineEdit(field.default)
+                widget.setMaxLength(200)
             else:
                 widget = QSpinBox()
                 widget.setRange(field.minimum, field.maximum)
@@ -31,4 +34,8 @@ class FormOptions(QWidget):
             self.layout_.addRow(field.label, widget)
 
     def values(self) -> dict:
-        return {key: widget.currentData() if isinstance(widget, QComboBox) else widget.value() for key, widget in self.inputs.items()}
+        def value(widget):
+            if isinstance(widget, QComboBox):
+                return widget.currentData()
+            return widget.text() if isinstance(widget, QLineEdit) else widget.value()
+        return {key: value(widget) for key, widget in self.inputs.items()}

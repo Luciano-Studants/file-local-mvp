@@ -62,6 +62,8 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 
 - [ ] Planilhas: abrir no Excel o XLSX e o CSV gerados (acentos, zeros à esquerda, decimais com vírgula); converter uma planilha real com várias abas; limpar um CSV.
 
+- [ ] EPUB: abrir num leitor o EPUB criado a partir de um .md; converter um livro real sem DRM; editar título e conferir no leitor.
+
 ## Quando rodar o quê
 - Cada PR: só a camada 1 (automática).
 - Fim de categoria (Portão B): camadas 1 + 2 + 3, nas duas plataformas; os resultados de cada sistema valem separadamente.
