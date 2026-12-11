@@ -1,3 +1,11 @@
+# Arquivo Local 0.9.59-phase2-dev — Categoria Vídeo
+
+## Novidades da 0.9.59
+- Categoria **Vídeo** (MP4, MKV, MOV, WebM, AVI, WMV, M4V): converter (sem recodificar, MPEG-4 ou WebM VP9, com qualidade, altura e giro); cortar um trecho ou dividir; extrair ou remover o áudio; salvar um quadro; GIF; velocidade; informações.
+- **Sem H.264/H.265** na saída enquanto não houver decisão de licença; MP4 recodificado usa MPEG-4 Parte 2.
+- Entrada e saída até cerca de 500 MiB; saída incompleta é recusada. Sem barra de progresso por enquanto.
+- Verificado no Linux com FFmpeg 6.1; Windows depende da CI do PR e do FFmpeg LGPL do pacote.
+
 # Arquivo Local 0.9.58-phase2-dev — Categoria Slides e PDF fiel
 
 ## Novidades da 0.9.58

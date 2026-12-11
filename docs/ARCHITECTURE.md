@@ -85,3 +85,5 @@ Registradas em `docs/ADR-*.md`. A decisão sobre linguagem e multiplataforma est
 28. **EPUB (0.9.57):** `epub.py` segue container → OPF → spine, reaproveita o leitor HTML dos documentos, recusa DRM e caminhos que saem do arquivo, edita título/autor sem reescrever o resto do OPF e cria EPUB 3. `formtools` ganhou o campo `text`.
 
 29. **Slides e PDF fiel (0.9.58):** `slides.py` lê PPTX/ODP por zip + defusedxml e cria PPTX visual com python-pptx (renderiza PDF com pypdfium2). `office.py` chama o LibreOffice do sistema com perfil descartável, depois de recusar referências externas (relacionamentos externos, campos INCLUDE/DDE, xlink remoto). `FormTool.accepts` permite entradas diferentes das da categoria.
+
+30. **Vídeo (0.9.59):** `video.py` usa o FFmpeg/ffprobe localizados por `mediatools`, com lista de protocolos e formatos restrita. Recodifica em MPEG-4 Parte 2 ou VP9 (nunca libx264), limita a saída com `-fs` e recusa o resultado se a duração conferida for menor que a esperada. Os alvos longos usam o tempo estendido do runner e um limite de CPU maior no worker.

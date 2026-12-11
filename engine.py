@@ -23,7 +23,7 @@ import importlib
 import tool_registry
 import formtools
 
-VERSION = '0.9.58-phase2-dev'
+VERSION = '0.9.59-phase2-dev'
 MAX_BYTES = 100 * 1024 * 1024
 AUDIO_MAX_BYTES = 512 * 1024 * 1024      # áudio e vídeo de entrada (o arquivo é lido em fluxo pelo FFmpeg, não carregado na memória)
 AUDIO_CONVERT='Convert Audio'
@@ -531,7 +531,7 @@ REDACT_DEFAULT_DPI=200
 PDF_UNPROTECT='Unprotect PDF'
 PASSWORD_MIN=4
 STAMP_KINDS=('text','watermark')
-PDF_LONG_TARGETS=('PDF OCR → PDF','PDF OCR → Text','Compress PDF','Redact PDF','Convert Audio','Audio Channels','Audio Trim','Audio Normalize','Compress Audio','Audio Bleep','Audio Visualizer')      # jobs que podem passar do tempo padrão do runner
+PDF_LONG_TARGETS=('PDF OCR → PDF','PDF OCR → Text','Compress PDF','Redact PDF','Convert Audio','Audio Channels','Audio Trim','Audio Normalize','Compress Audio','Audio Bleep','Audio Visualizer','Video Convert','Video Cut','Video Audio','Video Speed','Video GIF')      # jobs que podem passar do tempo padrão do runner
 PDF_OCR_PDF='PDF OCR → PDF'
 PDF_OCR_TEXT='PDF OCR → Text'
 PDF_OCR_TARGETS=(PDF_OCR_PDF,PDF_OCR_TEXT)
@@ -1523,7 +1523,7 @@ def _convert(job):
     if target not in OPERATIONS: raise ConversionError('Operação não suportada.')
     raws=job.get('paths',[])
     if not isinstance(raws,list) or not 1<=len(raws)<=100: raise ConversionError('Selecione de 1 a 100 arquivos.')
-    limit=AUDIO_MAX_BYTES if target in AUDIO_TARGETS else MAX_BYTES
+    limit=AUDIO_MAX_BYTES if target in AUDIO_TARGETS or getattr(formtools.BY_TARGET.get(target),'category','')=='video' else MAX_BYTES
     paths=[source_file(p,limit) for p in raws]
     if target in formtools.BY_TARGET: return _convert_form(formtools.BY_TARGET[target],paths,job)
     if target not in ('Merge PDFs','Collage → PNG',ONEPDF) and len(paths)!=1: raise ConversionError('Cada conversão aceita um arquivo; use a fila em lote.')
@@ -2408,10 +2408,13 @@ def worker_main():
             import resource
             resource.setrlimit(resource.RLIMIT_AS,(1536*1024*1024,1536*1024*1024))
             resource.setrlimit(resource.RLIMIT_FSIZE,(MAX_OUTPUT,MAX_OUTPUT))
-            resource.setrlimit(resource.RLIMIT_CPU,(160,160))
         raw=sys.stdin.buffer.read(65537)
         if len(raw)>65536: raise ConversionError('Pedido do job grande demais.')
         job=json.loads(raw)
+        if sys.platform.startswith('linux'):
+            # recodificar vídeo gasta muito mais CPU (várias threads somam); o limite de relógio continua no runner
+            seconds=3200 if isinstance(job,dict) and str(job.get('target','')).startswith('Video ') else 160
+            resource.setrlimit(resource.RLIMIT_CPU,(seconds,seconds))
         if isinstance(job,dict) and str(job.get('op','')).startswith('audio_'):
             import mediatools
             run_audio={'audio_wave':audiotrim.run_op,'audio_loudness':audionorm.run_op}.get(job.get('op'),mediatools.run_op)

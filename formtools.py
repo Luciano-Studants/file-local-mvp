@@ -81,6 +81,15 @@ def _faithful(category, target, accepts):
                     'Usa o LibreOffice instalado no computador. Arquivos que buscam conteúdo externo são recusados.', module='office', accepts=frozenset(accepts))
 
 
+VIDEO_SUFFIXES = frozenset({'.mp4', '.mkv', '.mov', '.webm', '.avi', '.wmv', '.m4v'})
+VIDEO_CONVERT, VIDEO_CUT, VIDEO_AUDIO, VIDEO_FRAME, VIDEO_GIF, VIDEO_SPEED, VIDEO_INFO = (
+    'Video Convert', 'Video Cut', 'Video Audio', 'Video Frame', 'Video GIF', 'Video Speed', 'Video Info')
+
+
+def _seconds(key, label, default, minimum=0, maximum=86_400):
+    return Field(key, label, 'int', default, minimum=minimum, maximum=maximum, suffix=' s')
+
+
 TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CONVERT, 'Converter', 'Converter legenda', 'Converter para SRT, WebVTT ou texto puro', 'Converter legenda', 'text',
              'Lê SRT, WebVTT, ASS e SSA. Estilos e posições do ASS/WebVTT não são levados para o outro formato.',
@@ -171,6 +180,32 @@ TOOLS: tuple[FormTool, ...] = (
              'Conta slides, notas, ocultos e imagens.', module='slides'),
     FormTool('slides', SLIDE_CLEAN, 'Limpar', 'Cópia sem metadados', 'Remover autor, título e datas', 'Criar cópia limpa', 'metadata',
              'Remove os metadados e os nomes dos autores de comentários. O conteúdo continua.', module='slides'),
+    FormTool('video', VIDEO_CONVERT, 'Converter', 'Converter vídeo', 'Trocar o formato, comprimir, redimensionar ou girar', 'Converter vídeo', 'video',
+             '«Sem recodificar» só troca o contêiner: rápido e sem perda. Para comprimir, redimensionar ou girar, escolha MPEG-4 ou WebM.',
+             (_choice('video_format', 'Formato', ('copy-mp4', 'MP4 sem recodificar'), ('copy-mkv', 'MKV sem recodificar'), ('mpeg4', 'MP4 (MPEG-4)'), ('webm', 'WebM (VP9, mais lento)')),
+              _choice('video_quality', 'Qualidade (ao recodificar)', ('medium', 'Média'), ('high', 'Alta'), ('low', 'Menor arquivo')),
+              _choice('video_height', 'Altura máxima', ('orig', 'Original'), ('1080', '1080p'), ('720', '720p'), ('480', '480p')),
+              _choice('video_rotate', 'Girar', ('0', 'Não'), ('90', '90° à direita'), ('180', '180°'), ('270', '90° à esquerda'))), module='video'),
+    FormTool('video', VIDEO_CUT, 'Cortar', 'Cortar ou dividir vídeo', 'Guardar um trecho ou dividir em partes iguais', 'Cortar vídeo', 'crop',
+             'Rápido corta no quadro-chave; Exato recodifica em MP4 (MPEG-4). «Fim» 0 = até o final.',
+             (_choice('video_mode', 'O que fazer', ('range', 'Guardar um trecho'), ('parts', 'Dividir em partes')),
+              _seconds('video_start', 'Início', 0), _seconds('video_end', 'Fim', 0), _seconds('video_part', 'Duração de cada parte', 60, 1),
+              _choice('video_cut', 'Precisão', ('copy', 'Rápido (sem recodificar)'), ('exact', 'Exato (recodifica)'))), module='video'),
+    FormTool('video', VIDEO_AUDIO, 'Áudio', 'Áudio do vídeo', 'Extrair o áudio ou remover o som do vídeo', 'Aplicar', 'audio',
+             'Extrai a primeira faixa de áudio, ou gera o vídeo sem som (sem recodificar a imagem).',
+             (_choice('video_audio', 'Ação', ('mp3', 'Extrair em MP3'), ('m4a', 'Extrair em M4A'), ('wav', 'Extrair em WAV'), ('remove', 'Remover o áudio')),), module='video'),
+    FormTool('video', VIDEO_FRAME, 'Quadro', 'Salvar um quadro', 'Salvar a imagem de um instante do vídeo', 'Salvar quadro', 'image',
+             'Salva o quadro do instante escolhido.', (_seconds('video_time', 'Instante', 0), _choice('video_image', 'Formato', ('png', 'PNG'), ('jpg', 'JPEG'))), module='video'),
+    FormTool('video', VIDEO_GIF, 'GIF', 'Vídeo em GIF', 'Transformar um trecho curto em GIF animado', 'Gerar GIF', 'collage',
+             'Trechos de até 30 s. GIFs ficam grandes: use largura e quadros menores.',
+             (_seconds('video_start', 'Início', 0), _seconds('video_length', 'Duração', 5, 1, 30),
+              _choice('video_width', 'Largura', ('480', '480 px'), ('320', '320 px'), ('640', '640 px')),
+              _choice('video_fps', 'Quadros por segundo', ('10', '10'), ('8', '8'), ('15', '15'))), module='video'),
+    FormTool('video', VIDEO_SPEED, 'Velocidade', 'Mudar a velocidade', 'Acelerar ou desacelerar o vídeo e o áudio', 'Gerar vídeo', 'rotate',
+             'Recodifica em MP4 (MPEG-4); o tom da voz é preservado.',
+             (_choice('video_speed', 'Velocidade', ('1.5', '1,5×'), ('2', '2×'), ('4', '4×'), ('1.25', '1,25×'), ('0.75', '0,75×'), ('0.5', '0,5×')),), module='video'),
+    FormTool('video', VIDEO_INFO, 'Informações', 'Informações do vídeo', 'Relatório com formato, duração e faixas', 'Gerar relatório', 'eye',
+             'Mostra contêiner, codecs, resolução e faixas.', module='video'),
     _faithful('documents', DOC_FAITHFUL, ('.docx', '.odt')),
     _faithful('slides', SLIDE_FAITHFUL, ('.pptx', '.odp')),
     _faithful('spreadsheets', SHEET_FAITHFUL, ('.xlsx', '.ods')),
@@ -178,8 +213,8 @@ TOOLS: tuple[FormTool, ...] = (
 
 BY_TARGET = {tool.target: tool for tool in TOOLS}
 TARGETS = tuple(BY_TARGET)
-CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES, 'epub': EPUB_SUFFIXES, 'slides': SLIDE_SUFFIXES}
-CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB', 'slides': 'Slides'}
+CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES, 'epub': EPUB_SUFFIXES, 'slides': SLIDE_SUFFIXES, 'video': VIDEO_SUFFIXES}
+CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB', 'slides': 'Slides', 'video': 'Vídeo'}
 
 
 def category_tools(category: str) -> list[FormTool]:

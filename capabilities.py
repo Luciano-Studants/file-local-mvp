@@ -62,6 +62,7 @@ def probe_capabilities() -> dict[str, Capability]:
         'spreadsheets': _needs(('openpyxl', 'defusedxml', 'markdown_it'), 'openpyxl disponível.'),
         'epub': _documents(),
         'slides': _needs(('defusedxml', 'markdown_it', 'pptx'), 'python-pptx disponível.'),
+        'video': (audio_ok, audio_reason),
         'desktop_selection': (shell_ok, shell_reason),
         'terminal': (terminal_ok, terminal_reason),
         'clipboard': (True, 'Clipboard Qt local disponível.'),
@@ -72,7 +73,7 @@ def probe_capabilities() -> dict[str, Capability]:
 
 def describe_capabilities(capabilities: dict[str, Capability]) -> str:
     labels = {
-        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB', 'slides': 'Slides', 'desktop_selection': 'Seleção do Explorer/Desktop',
+        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB', 'slides': 'Slides', 'video': 'Vídeo', 'desktop_selection': 'Seleção do Explorer/Desktop',
         'terminal': 'Terminal', 'clipboard': 'Clipboard', 'shelf': 'Prateleira', 'shift_f9': 'Shift+F9',
     }
     rows = []
