@@ -14,6 +14,7 @@ from PySide6.QtWidgets import QWidget
 from engine import COLLAGE_MAX
 
 import theme
+import formtools
 import tool_registry
 from icons import draw_icon
 
@@ -28,6 +29,7 @@ ACTION_ICONS = {
     **{target: icon for _l, _t, _i, members in tool_registry.PDF_GROUPS.values() for target, _label, _tip, icon in members},
     **{tool_registry.audio_group_action(group): icon for group, (_label, _tip, icon, _members) in tool_registry.AUDIO_GROUPS.items()},
     **{target: icon for _l, _t, _i, members in tool_registry.AUDIO_GROUPS.values() for target, _label, _tip, icon in members},
+    **{tool.target: tool.icon for tool in formtools.TOOLS},
     '__panel__': 'tools', 'PDF → Text': 'text', 'PDF → Images': 'image', 'Split PDF': 'split', '__panel_merge__': 'merge', 'Merge PDFs': 'merge',
     '__copy_paths__': 'copy', '__copy_files__': 'copy', '__copy_group__': 'copy', '__shelf_add__': 'shelf', '__open_terminal__': 'terminal',
 }
@@ -78,7 +80,14 @@ def actions_for_file(path: str, capabilities: dict | None = None) -> list[Radial
             RadialAction('Unir…', '__panel_merge__', 'Combinar PDFs no painel'),
             RadialAction('Ferramentas', '__panel__', 'Abrir o painel de ferramentas'),
         ]
+    category = formtools.category_of_suffix(suffix)
+    if category:
+        return [*form_tool_actions(category), RadialAction('Ferramentas', '__panel__', 'Abrir o painel de ferramentas')]
     return [RadialAction('Painel', '__panel__', 'Abrir o painel de ferramentas')]
+
+
+def form_tool_actions(category: str, selected: int = 1) -> list[RadialAction]:
+    return [RadialAction(tool.label, tool.target, tool.tip) for tool in formtools.category_tools(category) if selected >= tool.min_files]
 
 
 def flatten_actions(actions) -> list[RadialAction]:
@@ -148,6 +157,10 @@ def actions_for_selection(paths: list[str], capabilities: dict | None = None) ->
             RadialAction('Separar', 'Split PDF', 'Criar um PDF por página'),
             RadialAction('Unir…', '__panel_merge__', 'Combinar PDFs no painel'),
         ] if pdf_ok else [RadialAction('PDF indisponível', '__capability_pdf__')]
+    elif paths and len({formtools.category_of_suffix(suffix) for suffix in suffixes}) == 1 and formtools.category_of_suffix(next(iter(suffixes))):
+        category = formtools.category_of_suffix(next(iter(suffixes)))
+        group = tuple(form_tool_actions(category, len(paths)))
+        actions = [RadialAction('Legendas', '__form_group__', 'Ferramentas de legenda', 'text', children=group)]
     else:
         actions = []
     actions = [
