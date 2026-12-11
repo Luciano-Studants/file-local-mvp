@@ -27,9 +27,13 @@ def _audio_capability() -> Capability:
         return False, f'Áudio indisponível: {error}'
 
 
+def _needs(modules, ready):
+    missing = [name for name in modules if importlib.util.find_spec(name) is None]
+    return (False, 'Faltam pacotes: ' + ', '.join(missing)) if missing else (True, ready)
+
+
 def _documents():
-    missing = [name for name in ('defusedxml', 'markdown_it') if importlib.util.find_spec(name) is None]
-    return (False, 'Faltam pacotes: ' + ', '.join(missing)) if missing else (True, 'defusedxml e markdown-it disponíveis.')
+    return _needs(('defusedxml', 'markdown_it'), 'defusedxml e markdown-it disponíveis.')
 
 
 def probe_capabilities() -> dict[str, Capability]:
@@ -55,6 +59,7 @@ def probe_capabilities() -> dict[str, Capability]:
         'subtitles': (True, 'Só a biblioteca padrão do Python.'),
         'archives': (True, 'Só a biblioteca padrão do Python.'),
         'documents': _documents(),
+        'spreadsheets': _needs(('openpyxl', 'defusedxml', 'markdown_it'), 'openpyxl disponível.'),
         'desktop_selection': (shell_ok, shell_reason),
         'terminal': (terminal_ok, terminal_reason),
         'clipboard': (True, 'Clipboard Qt local disponível.'),
@@ -65,7 +70,7 @@ def probe_capabilities() -> dict[str, Capability]:
 
 def describe_capabilities(capabilities: dict[str, Capability]) -> str:
     labels = {
-        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'desktop_selection': 'Seleção do Explorer/Desktop',
+        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'desktop_selection': 'Seleção do Explorer/Desktop',
         'terminal': 'Terminal', 'clipboard': 'Clipboard', 'shelf': 'Prateleira', 'shift_f9': 'Shift+F9',
     }
     rows = []

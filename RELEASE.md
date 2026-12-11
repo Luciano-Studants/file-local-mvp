@@ -1,3 +1,11 @@
+# Arquivo Local 0.9.56-phase2-dev — Categoria Planilhas
+
+## Novidades da 0.9.56
+- Categoria **Planilhas**: converter CSV/TSV/XLSX/ODS em XLSX, CSV, ODS, TSV ou JSON; unir (abas ou linhas empilhadas); relatório; limpar espaços, vazios e repetidos.
+- Leva **valores**: fórmulas viram o último resultado salvo; estilos e gráficos não são levados. XLSX/ODS nunca ganham fórmulas a partir de texto; no CSV o que parece fórmula é neutralizado (opção).
+- Dependências novas: openpyxl e et-xmlfile. Limite de 1.000.000 de células. XLS antigo e planilha → PDF ainda não.
+- Verificado no Linux (XLSX e ODS reabertos no LibreOffice); Windows depende da CI do PR; falta abrir no Excel.
+
 # Arquivo Local 0.9.55-phase2-dev — Categoria Documentos
 
 ## Novidades da 0.9.55
