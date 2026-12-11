@@ -58,6 +58,14 @@ DOC_CONVERT, DOC_JOIN, DOC_IMAGES, DOC_INFO, DOC_CLEAN, DOC_ENCODE = (
 
 _DOC_OUT = _choice('doc_format', 'Formato de saída', ('pdf', 'PDF'), ('docx', 'Word (DOCX)'), ('md', 'Markdown'), ('html', 'HTML'), ('txt', 'Texto puro'))
 
+SPREADSHEET_SUFFIXES = frozenset({'.csv', '.tsv', '.xlsx', '.ods'})
+SHEET_CONVERT, SHEET_JOIN, SHEET_INFO, SHEET_CLEAN = 'Sheet Convert', 'Sheet Join', 'Sheet Info', 'Sheet Clean'
+
+_SHEET_OUT = (_choice('sheet_format', 'Formato de saída', ('xlsx', 'Excel (XLSX)'), ('csv', 'CSV'), ('ods', 'ODS'), ('tsv', 'TSV'), ('json', 'JSON')),
+              _choice('sheet_delim', 'Separador do CSV', ('semicolon', 'Ponto e vírgula (Excel em português)'), ('comma', 'Vírgula')),
+              _choice('sheet_decimal', 'Decimais do CSV', ('comma', 'Vírgula'), ('point', 'Ponto')),
+              _choice('sheet_formulas', 'Texto que parece fórmula (CSV)', ('protect', 'Neutralizar (seguro)'), ('keep', 'Manter')))
+
 TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CONVERT, 'Converter', 'Converter legenda', 'Converter para SRT, WebVTT ou texto puro', 'Converter legenda', 'text',
              'Lê SRT, WebVTT, ASS e SSA. Estilos e posições do ASS/WebVTT não são levados para o outro formato.',
@@ -110,12 +118,25 @@ TOOLS: tuple[FormTool, ...] = (
              'Vale para TXT, MD e HTML. O conteúdo não muda, só a forma de gravar.',
              (_choice('doc_encoding', 'Codificação', ('utf-8', 'UTF-8'), ('utf-8-sig', 'UTF-8 com BOM'), ('cp1252', 'Windows-1252')),
               _choice('doc_eol', 'Fim de linha', ('crlf', 'Windows (CRLF)'), ('lf', 'Unix (LF)'))), module='documents'),
+    FormTool('spreadsheets', SHEET_CONVERT, 'Converter', 'Converter planilha', 'CSV, TSV, XLSX e ODS em XLSX, CSV, ODS, TSV ou JSON', 'Converter planilha', 'text',
+             'Leva os valores (não fórmulas, estilos ou gráficos). Em CSV e TSV, cada aba vira um arquivo.', _SHEET_OUT, module='spreadsheets'),
+    FormTool('spreadsheets', SHEET_JOIN, 'Unir', 'Unir planilhas', 'Juntar arquivos em abas separadas ou empilhar as linhas', 'Unir planilhas', 'merge',
+             'Os arquivos entram na ordem escolhida. Ao empilhar, o cabeçalho repetido aparece uma vez só.',
+             (_choice('sheet_join', 'Como unir', ('sheets', 'Uma aba para cada'), ('stack', 'Empilhar linhas')), *_SHEET_OUT),
+             min_files=2, combine=True, module='spreadsheets'),
+    FormTool('spreadsheets', SHEET_INFO, 'Informações', 'Informações da planilha', 'Relatório com abas, linhas e colunas', 'Gerar relatório', 'eye',
+             'Mostra cada aba, o tamanho e a primeira linha.', module='spreadsheets'),
+    FormTool('spreadsheets', SHEET_CLEAN, 'Limpar', 'Limpar planilha', 'Tirar espaços sobrando, linhas vazias e repetidas', 'Limpar planilha', 'adjust',
+             'Gera uma cópia no mesmo formato, só com valores. A primeira linha é tratada como cabeçalho.',
+             (_choice('sheet_trim', 'Espaços sobrando', ('yes', 'Tirar'), ('no', 'Manter')),
+              _choice('sheet_empty', 'Linhas e colunas vazias', ('yes', 'Remover'), ('no', 'Manter')),
+              _choice('sheet_dup', 'Linhas repetidas', ('no', 'Manter'), ('yes', 'Remover'))), module='spreadsheets'),
 )
 
 BY_TARGET = {tool.target: tool for tool in TOOLS}
 TARGETS = tuple(BY_TARGET)
-CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES}
-CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos'}
+CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES}
+CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas'}
 
 
 def category_tools(category: str) -> list[FormTool]:

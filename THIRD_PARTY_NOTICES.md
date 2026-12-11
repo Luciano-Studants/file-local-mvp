@@ -21,3 +21,5 @@ A remoção de fundo da 0.9.25 usa o ONNX Runtime 1.29.0 (MIT), o NumPy 2.5.3 (B
 O FFmpeg/ffprobe (0.9.43, categoria Áudio) é usado como programa externo, em processo separado, sem rede (`-protocol_whitelist file`), e não é uma dependência do `requirements.txt`. O pacote distribuído só aceita um build **LGPL** (sem `--enable-gpl` nem `--enable-nonfree`), verificado por `package.py`; a versão, a origem, o SHA-256 e as licenças do build escolhido serão registrados aqui quando ele for fixado (pendente). Builds GPL (apt/choco) servem só para desenvolvimento e testes.
 
 A categoria Documentos (0.9.55) usa `defusedxml` 0.7.1 (PSF-2.0, leitura segura de XML), `markdown-it-py` 4.3.0 (MIT, inclui trechos do markdown-it, MIT) e `mdurl` 0.1.2 (MIT); textos em `licenses/`.
+
+A categoria Planilhas (0.9.56) usa `openpyxl` 3.1.5 (MIT) e `et-xmlfile` 2.0.0 (MIT; inclui código sob a licença PSF); textos em `licenses/`.

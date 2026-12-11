@@ -60,6 +60,8 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 
 - [ ] Documentos: converter um .md com título, lista e tabela para DOCX (abrir no Word sem aviso de reparo), PDF e HTML; abrir um .docx real e um .odt; conferir a cópia limpa em Arquivo › Informações.
 
+- [ ] Planilhas: abrir no Excel o XLSX e o CSV gerados (acentos, zeros à esquerda, decimais com vírgula); converter uma planilha real com várias abas; limpar um CSV.
+
 ## Quando rodar o quê
 - Cada PR: só a camada 1 (automática).
 - Fim de categoria (Portão B): camadas 1 + 2 + 3, nas duas plataformas; os resultados de cada sistema valem separadamente.

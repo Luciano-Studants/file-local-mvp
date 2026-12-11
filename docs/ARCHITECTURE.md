@@ -79,3 +79,5 @@ Registradas em `docs/ADR-*.md`. A decisão sobre linguagem e multiplataforma est
 25. **Compactados (0.9.54):** `archives.py` percorre ZIP/TAR/GZ validando cada nome antes de gravar, conta bytes reais (limite de 512 MiB) e nunca usa `extractall`. A extração é a única saída em forma de pasta: `engine.publish_tree` reserva o nome com `mkdir` e move a pasta preparada; o `runner` só aceita pasta como saída nesse alvo. `FormTool.any_input` marca ferramentas que aceitam qualquer tipo (Compactar).
 
 26. **Documentos (0.9.55):** `documents.py` lê TXT, Markdown (markdown-it), HTML (`html.parser`), DOCX e ODT (zip + defusedxml) para uma lista de blocos e grava TXT, Markdown, HTML, DOCX (OOXML próprio) e PDF (fontes padrão, larguras do pypdf). `textio.py` centraliza a decodificação. `FormTool.folder_output` marca saídas em pasta.
+
+27. **Planilhas (0.9.56):** `spreadsheets.py` lê CSV/TSV (separador detectado, tudo como texto), XLSX (openpyxl somente leitura) e ODS (zip + defusedxml) e grava XLSX, ODS, CSV/TSV e JSON; limite global de células; texto nunca vira fórmula.

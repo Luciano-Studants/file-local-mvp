@@ -57,7 +57,7 @@ CATEGORIES = OrderedDict([
     ('pdf', ('PDF', 'Ver páginas, extrair texto, separar e unir', True)),
     ('documents', ('Documentos', 'TXT, MD, HTML, DOCX e ODT', True)),
     ('slides', ('Slides', 'Apresentações', False)),
-    ('spreadsheets', ('Planilhas', 'Tabelas e dados', False)),
+    ('spreadsheets', ('Planilhas', 'CSV, TSV, XLSX e ODS', True)),
     ('epub', ('EPUB', 'Livros digitais', False)),
     ('subtitles', ('Legendas', 'SRT, VTT, ASS e texto', True)),
     ('archives', ('ZIP', 'ZIP, TAR e GZ', True)),
@@ -79,7 +79,6 @@ PLANNED_TOOLS = {
     'video': [('Cortar trecho', 'Trim com preview'), ('Converter vídeo', 'Formatos e codecs locais'), ('Extrair quadro', 'Snapshot visual'), ('Comprimir vídeo', 'Qualidade e tamanho')],
     'audio': [('Metadados', 'Ver e limpar etiquetas e capa'), ('Canais', 'Mono, estéreo e downmix'), ('Cortar áudio', 'Seleção visual de trecho'), ('Normalizar volume', 'Métricas antes/depois'), ('Comprimir áudio', 'Bitrate e tamanho')],
     'slides': [('PPTX ↔ PDF', 'Avisos de fidelidade'), ('Exportar slides', 'Imagens ou PDF')],
-    'spreadsheets': [('CSV / TSV', 'Separador e codificação'), ('XLSX / ODS', 'Conversão local'), ('Planilha para PDF', 'Prévia antes de exportar')],
     'epub': [('EPUB ↔ texto', 'Conteúdo sem DRM'), ('EPUB para PDF', 'Reflow e limites de layout')],
 }
 
@@ -154,6 +153,7 @@ LABELS = {
 }
 LABELS.update({tool.target: tool.title for tool in formtools.TOOLS})
 FUTURE_SUFFIXES = {
+    '.csv': 'spreadsheets', '.tsv': 'spreadsheets',
     **{suffix: 'documents' for suffix in formtools.DOCUMENT_SUFFIXES},
     '.ass': 'subtitles', '.ssa': 'subtitles', '.tgz': 'archives', '.bz2': 'archives', '.xz': 'archives',
     '.mp4': 'video', '.mkv': 'video', '.mov': 'video', '.mp3': 'audio', '.wav': 'audio', '.flac': 'audio',
