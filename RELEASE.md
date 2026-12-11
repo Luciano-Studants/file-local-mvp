@@ -1,4 +1,9 @@
-# Arquivo Local 0.9.59-phase2-dev — Categoria Vídeo
+# Arquivo Local 0.9.60-phase2-dev — Mover arquivos
+
+## Novidades da 0.9.60
+- Na roda, **Copiar/Mover → Mover…**: leva de 1 a 100 arquivos para uma pasta local, depois de uma confirmação que lista o que vai sair do lugar.
+- Nunca sobrescreve (vira `-2`, `-3`…). Entre discos diferentes, copia, confere o conteúdo e só então apaga o original.
+- É a única ação do app que retira um original do lugar; pastas, atalhos e caminhos de rede são recusados.
 
 ## Novidades da 0.9.59
 - Categoria **Vídeo** (MP4, MKV, MOV, WebM, AVI, WMV, M4V): converter (sem recodificar, MPEG-4 ou WebM VP9, com qualidade, altura e giro); cortar um trecho ou dividir; extrair ou remover o áudio; salvar um quadro; GIF; velocidade; informações.

@@ -30,7 +30,8 @@ ACTION_ICONS = {
     **{tool_registry.audio_group_action(group): icon for group, (_label, _tip, icon, _members) in tool_registry.AUDIO_GROUPS.items()},
     **{target: icon for _l, _t, _i, members in tool_registry.AUDIO_GROUPS.values() for target, _label, _tip, icon in members},
     **{tool.target: tool.icon for tool in formtools.TOOLS},
-    '__panel__': 'tools', 'PDF → Text': 'text', 'PDF → Images': 'image', 'Split PDF': 'split', '__panel_merge__': 'merge', 'Merge PDFs': 'merge',
+    '__panel__': 'tools',
+    '__move__': 'move', 'PDF → Text': 'text', 'PDF → Images': 'image', 'Split PDF': 'split', '__panel_merge__': 'merge', 'Merge PDFs': 'merge',
     '__copy_paths__': 'copy', '__copy_files__': 'copy', '__copy_group__': 'copy', '__shelf_add__': 'shelf', '__open_terminal__': 'terminal',
 }
 
@@ -171,9 +172,10 @@ def actions_for_selection(paths: list[str], capabilities: dict | None = None) ->
         actions = _pack_actions() if paths else []
     actions = [
         *actions,
-        RadialAction('Copiar', COPY_GROUP_TARGET, 'Copiar os caminhos como texto ou os arquivos para colar no Explorer', children=(
+        RadialAction('Copiar/Mover', COPY_GROUP_TARGET, 'Copiar caminhos ou arquivos, ou mover para outra pasta', children=(
             RadialAction('Caminhos', '__copy_paths__', 'Copiar caminhos como texto'),
             RadialAction('Arquivos', '__copy_files__', 'Copiar referências para colar no Explorer'),
+            RadialAction('Mover…', '__move__', 'Mover para outra pasta (pede confirmação)'),
         )),
         RadialAction('Prateleira', '__shelf_add__', 'Guardar na prateleira da sessão'),
     ]

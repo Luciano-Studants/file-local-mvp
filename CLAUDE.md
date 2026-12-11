@@ -29,7 +29,8 @@ Conversor/ferramentas de arquivos **offline** para Windows 10/11 (também roda e
 - Quirks do pypdf: `PdfWriter(clone_from=…)` mantém objetos órfãos → clonar duas vezes (via BytesIO) para limpar; `writer._info=None` tira o /Info; AES exige `cryptography`.
 
 ## Estado
-- Categorias entregues: **Imagens**, **PDF** (13/13) e **Áudio** (10/10), as duas últimas com Portão B aprovado (PDF e Áudio rodam na CI em Linux e Windows). Próxima: a definir (ver `docs/`).
+- Categorias entregues (as dez): **Imagens**, **PDF**, **Áudio** (as três com Portão B), **Legendas**, **ZIP**, **Documentos**, **Planilhas**, **EPUB**, **Slides** e **Vídeo** (sem Portão B nem teste manual no Windows). Ação global **Mover…** (`movefiles.py`) é a única que tira um original do lugar: sempre com confirmação. Plano: `docs/PLANO-GERAL-CATEGORIAS.md`.
+- Categorias novas usam `formtools.py` (ferramenta declarativa) + `form_options.py` (formulário genérico) + um módulo de núcleo com `run(target, paths, job, work)`.
 - Versão: `engine.VERSION` precisa acompanhar o cabeçalho do `RELEASE.md` (`tests/test_version.py`).
 - **Ainda não exercitados no Windows:** PyInstaller, instalador (Inno Setup) e o app empacotado (workflow «Build Windows»); checklist manual em `docs/LABORATORIOS.md`.
 - Pendências legais: HEVC/x265, H.264, DLLs do Tesseract, pesos U²-Net/DUTS-TR, patentes AAC/MP3.
