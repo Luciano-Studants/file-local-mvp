@@ -4,7 +4,7 @@ Pedido do Luciano (11/12/2026): app para qualquer pessoa no Windows e no Linux, 
 
 ## Decisões já tomadas (padrões; mudam se o Luciano disser)
 1. **Atualização:** o app consulta o GitHub Releases no máximo a cada 4 dias, **só avisa e baixa se a pessoa aceitar**, confere SHA-256 e assinatura do manifesto antes de instalar. Pode ser desligada em Configurações. É o único código de rede do app; fica isolado em `updater.py`, **nunca** no caminho de conversão (a regra «offline» continua valendo para converter).
-2. **Sem dependências para o usuário:** Windows já embute FFmpeg e Tesseract. Linux: AppImage com tudo embutido. **LibreOffice não dá para embutir** (centenas de MB): «PDF fiel» continua opcional e a mensagem explica.
+2. **Sistema fechado (decisão do Luciano, 11/12):** tudo que o app precisa vem com ele; o usuário não instala nada. Windows: FFmpeg, Tesseract e **LibreOffice** (para o «PDF fiel»). Linux: AppImage com tudo embutido. Para o instalador não ficar gigante, o LibreOffice entra como **componente que o próprio instalador baixa e confere (SHA-256)**, marcado por padrão; existe também o pacote completo offline (ZIP) com tudo dentro. Custo conhecido: +300 a 400 MB no disco.
 3. **Nome:** «FileHub» é um nome comum; antes de publicar é preciso busca de marca (INPI e registros internacionais) e de repositórios/sites. Até lá, o código interno continua «Arquivo Local» e a troca é um único passo (constante de nome + textos + instalador).
 4. **Merge na `main`:** necessário para publicar. Só com autorização explícita do Luciano; ordem #11 → … → #35.
 
