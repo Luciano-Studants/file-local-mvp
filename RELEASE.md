@@ -1,6 +1,7 @@
 # Arquivo Local 0.9.54-phase2-dev — Categoria ZIP (arquivos compactados)
 
 ## Novidades da 0.9.54
+- Correção: com o FFmpeg 9.1 (Windows), editar etiquetas de um OGG Vorbis deixava a cópia cerca de 10 ms mais longa; o corte final agora é restaurado.
 - Categoria **ZIP**: compactar (ZIP ou TAR.GZ, qualquer tipo de arquivo), extrair para pasta nova, listar e testar integridade (ZIP, TAR, TAR.GZ/BZ2/XZ, GZ, BZ2, XZ). Só biblioteca padrão.
 - Segurança na extração: sem `extractall`; nomes perigosos ou conflitantes recusam o arquivo inteiro; links e dispositivos são ignorados com aviso; limites de 512 MiB expandidos e 10.000 itens; ZIP com senha é recusado.
 - Fora por enquanto: RAR, 7z, compactar pastas e ZIP com senha.
