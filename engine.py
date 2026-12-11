@@ -23,7 +23,7 @@ import importlib
 import tool_registry
 import formtools
 
-VERSION = '0.9.53-phase2-dev'
+VERSION = '0.9.54-phase2-dev'
 MAX_BYTES = 100 * 1024 * 1024
 AUDIO_MAX_BYTES = 512 * 1024 * 1024      # áudio e vídeo de entrada (o arquivo é lido em fluxo pelo FFmpeg, não carregado na memória)
 AUDIO_CONVERT='Convert Audio'
@@ -255,6 +255,25 @@ def publish(stage, folder, stem, suffix):
                     if (current.st_dev,current.st_ino)==(identity.st_dev,identity.st_ino):target.unlink()
                 except OSError:pass
                 raise
+    raise ConversionError('Já existem nomes de saída demais; escolha outra pasta.')
+
+def publish_tree(stage, folder, stem):
+    """Publica uma pasta pronta (extração) com nome novo: o mkdir reserva o nome e a pasta preparada toma o lugar."""
+    if not stage.is_dir() or stage.is_symlink(): raise ConversionError('Pasta de saída inválida.')
+    stem=re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', stem).rstrip('. ')[:100] or 'extraido'
+    if stem.upper() in {'CON','PRN','AUX','NUL',*[f'COM{i}' for i in range(1,10)],*[f'LPT{i}' for i in range(1,10)]}: stem='file-'+stem
+    for n in range(1,10001):
+        target=folder/(stem+('-'+str(n) if n>1 else ''))
+        try: target.mkdir()
+        except FileExistsError: continue
+        try:
+            if os.name=='nt': target.rmdir()      # no Windows o rename não substitui nem pasta vazia
+            os.rename(stage,target)
+        except OSError as error:
+            try: target.rmdir()
+            except OSError: pass
+            raise ConversionError('Não foi possível gravar a pasta de saída. Verifique as permissões e o espaço livre.') from error
+        return str(target)
     raise ConversionError('Já existem nomes de saída demais; escolha outra pasta.')
 
 def set_vector_width(width):
@@ -1497,7 +1516,7 @@ def _convert_form(tool,paths,job):
         try: outputs,notes=module.run(tool.target,paths,job,Path(work))
         except ValueError as error: raise ConversionError(f'{paths[0].name}: {error}') from error
         RUN_NOTES.extend(notes)
-        return [publish(stage,folder,stem,ext) for stage,stem,ext in outputs]
+        return [publish_tree(stage,folder,stem) if stage.is_dir() else publish(stage,folder,stem,ext) for stage,stem,ext in outputs]
 
 def _convert(job):
     target=job.get('target')

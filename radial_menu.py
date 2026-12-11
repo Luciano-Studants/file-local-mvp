@@ -83,7 +83,11 @@ def actions_for_file(path: str, capabilities: dict | None = None) -> list[Radial
     category = formtools.category_of_suffix(suffix)
     if category:
         return [*form_tool_actions(category), RadialAction('Ferramentas', '__panel__', 'Abrir o painel de ferramentas')]
-    return [RadialAction('Painel', '__panel__', 'Abrir o painel de ferramentas')]
+    return [*_pack_actions(), RadialAction('Painel', '__panel__', 'Abrir o painel de ferramentas')]
+
+
+def _pack_actions() -> list[RadialAction]:
+    return [RadialAction(tool.label, tool.target, tool.tip) for tool in formtools.TOOLS if tool.any_input]
 
 
 def form_tool_actions(category: str, selected: int = 1) -> list[RadialAction]:
@@ -160,9 +164,10 @@ def actions_for_selection(paths: list[str], capabilities: dict | None = None) ->
     elif paths and len({formtools.category_of_suffix(suffix) for suffix in suffixes}) == 1 and formtools.category_of_suffix(next(iter(suffixes))):
         category = formtools.category_of_suffix(next(iter(suffixes)))
         group = tuple(form_tool_actions(category, len(paths)))
-        actions = [RadialAction('Legendas', '__form_group__', 'Ferramentas de legenda', 'text', children=group)]
+        name = {'subtitles': 'Legendas', 'archives': 'Compactados'}[category]
+        actions = [RadialAction(name, '__form_group__', f'Ferramentas de {name.lower()}', 'text', children=group)]
     else:
-        actions = []
+        actions = _pack_actions() if paths else []
     actions = [
         *actions,
         RadialAction('Copiar', COPY_GROUP_TARGET, 'Copiar os caminhos como texto ou os arquivos para colar no Explorer', children=(

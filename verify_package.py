@@ -48,6 +48,7 @@ required = [
     'ArquivoLocal/source/Desktop/formtools.py',
     'ArquivoLocal/source/Desktop/form_options.py',
     'ArquivoLocal/source/Desktop/subtitles.py',
+    'ArquivoLocal/source/Desktop/archives.py',
     'ArquivoLocal/source/Desktop/audiobleep.py',
     'ArquivoLocal/source/Desktop/audio_wave.py',
     'ArquivoLocal/source/Desktop/audio_stage.py',
