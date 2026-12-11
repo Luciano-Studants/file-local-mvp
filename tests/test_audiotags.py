@@ -51,6 +51,14 @@ def audio_hash(path):
     return done.stdout.strip()
 
 
+def audio_report(path):
+    """Diagnóstico para quando o áudio decodificado difere: bytes de PCM e hash dos pacotes (sem decodificar)."""
+    base = [FFMPEG, '-nostdin', '-v', 'error', '-i', str(path), '-map', '0:a:0']
+    pcm = subprocess.run([*base, '-f', 's16le', '-'], capture_output=True, stdin=subprocess.DEVNULL, timeout=60).stdout
+    packets = subprocess.run([*base, '-c', 'copy', '-f', 'framecrc', '-'], capture_output=True, stdin=subprocess.DEVNULL, timeout=60).stdout.decode().split()
+    return f'{path.suffix}: pcm={len(pcm)} bytes; pacotes: início={" ".join(packets[:48])!r} fim={" ".join(packets[-12:])!r}'
+
+
 class OptionTests(unittest.TestCase):
     def test_defaults_need_something_to_do(self):
         with self.assertRaises(MediaError) as caught:
@@ -194,7 +202,7 @@ class EndToEndTests(unittest.TestCase):
                 self.assertNotIn('album_artist', info['tags'])
                 self.assertEqual(info['tags']['artist'], 'Artista'); self.assertEqual(info['tags']['comment'], 'nota')          # os outros ficam
                 self.assertEqual(info['has_cover'], mediatools.probe(source)['has_cover'])
-                self.assertEqual(audio_hash(out), audio_hash(source))             # mesmo áudio, sem recodificar
+                self.assertEqual(audio_hash(out), audio_hash(source), f'{audio_report(source)} | {audio_report(Path(out))}')             # mesmo áudio, sem recodificar
                 self.assertEqual(source.read_bytes(), before)                     # original intacto
                 for path in list(self.dir.iterdir()):
                     path.unlink()
@@ -211,7 +219,7 @@ class EndToEndTests(unittest.TestCase):
                 [out] = engine.convert(self.job(source, tag_mode='clear'))
                 info = mediatools.probe(out)
                 self.assertEqual(info['tags'], {}); self.assertEqual(info['extra_tags'], {}); self.assertFalse(info['has_cover'])
-                self.assertEqual(audio_hash(out), audio_hash(source))
+                self.assertEqual(audio_hash(out), audio_hash(source), f'{audio_report(source)} | {audio_report(Path(out))}')
                 for path in list(self.dir.iterdir()):
                     path.unlink()
 
