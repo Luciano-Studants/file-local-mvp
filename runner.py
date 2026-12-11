@@ -61,7 +61,7 @@ def run_job(job,cancel=None,timeout=180,command=None):
                     if stage.parent.resolve()!=job_root.resolve():
                         raise ValueError('O worker devolveu uma saída fora da pasta privada de preparo.')
                     info=stage.lstat()
-                    if job.get('target')==formtools.ARC_EXTRACT and stage.is_dir() and not stage.is_symlink():
+                    if getattr(formtools.BY_TARGET.get(job.get('target')),'folder_output',False) and stage.is_dir() and not stage.is_symlink():
                         published.append(publish_tree(stage,folder,stage.name));continue
                     if not stage.is_file() or stage.is_symlink() or not 0<info.st_size<=512*1024*1024:
                         raise ValueError('O worker devolveu uma saída inválida ou grande demais.')

@@ -164,7 +164,7 @@ def actions_for_selection(paths: list[str], capabilities: dict | None = None) ->
     elif paths and len({formtools.category_of_suffix(suffix) for suffix in suffixes}) == 1 and formtools.category_of_suffix(next(iter(suffixes))):
         category = formtools.category_of_suffix(next(iter(suffixes)))
         group = tuple(form_tool_actions(category, len(paths)))
-        name = {'subtitles': 'Legendas', 'archives': 'Compactados'}[category]
+        name = formtools.CATEGORY_NAMES[category]
         actions = [RadialAction(name, '__form_group__', f'Ferramentas de {name.lower()}', 'text', children=group)]
     else:
         actions = _pack_actions() if paths else []

@@ -36,6 +36,7 @@ class FormTool:
     combine: bool = False           # True: um job recebe todos os arquivos
     module: str = ''
     any_input: bool = False         # aceita arquivo de qualquer tipo (ex.: compactar)
+    folder_output: bool = False     # a saída é uma pasta nova
 
 
 def _choice(key, label, *choices):
@@ -50,6 +51,12 @@ _SUB_OUT = _choice('sub_format', 'Formato de saída', ('srt', 'SRT'), ('vtt', 'W
 
 ARCHIVE_SUFFIXES = frozenset({'.zip', '.tar', '.gz', '.tgz', '.bz2', '.xz'})
 ARC_PACK, ARC_EXTRACT, ARC_LIST, ARC_TEST = 'Archive Create', 'Archive Extract', 'Archive List', 'Archive Test'
+
+DOCUMENT_SUFFIXES = frozenset({'.txt', '.md', '.markdown', '.html', '.htm', '.docx', '.odt'})
+DOC_CONVERT, DOC_JOIN, DOC_IMAGES, DOC_INFO, DOC_CLEAN, DOC_ENCODE = (
+    'Document Convert', 'Document Join', 'Document Images', 'Document Info', 'Document Clean', 'Document Encoding')
+
+_DOC_OUT = _choice('doc_format', 'Formato de saída', ('pdf', 'PDF'), ('docx', 'Word (DOCX)'), ('md', 'Markdown'), ('html', 'HTML'), ('txt', 'Texto puro'))
 
 TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CONVERT, 'Converter', 'Converter legenda', 'Converter para SRT, WebVTT ou texto puro', 'Converter legenda', 'text',
@@ -83,16 +90,32 @@ TOOLS: tuple[FormTool, ...] = (
               _choice('arc_level', 'Compressão', ('normal', 'Normal'), ('max', 'Máxima'), ('store', 'Sem compressão'))),
              combine=True, module='archives', any_input=True),
     FormTool('archives', ARC_EXTRACT, 'Extrair', 'Extrair arquivo compactado', 'Extrair para uma pasta nova, com checagem de segurança', 'Extrair', 'copy',
-             'Extrai para uma pasta nova «-extraido». Nomes perigosos recusam o arquivo inteiro; links são ignorados.', module='archives'),
+             'Extrai para uma pasta nova «-extraido». Nomes perigosos recusam o arquivo inteiro; links são ignorados.', module='archives', folder_output=True),
     FormTool('archives', ARC_LIST, 'Listar', 'Listar conteúdo', 'Salvar a lista do que há dentro, sem extrair', 'Listar conteúdo', 'text',
              'Gera um relatório com nomes e tamanhos. Nada é extraído.', module='archives'),
     FormTool('archives', ARC_TEST, 'Testar', 'Testar integridade', 'Ler tudo e conferir se o arquivo está íntegro', 'Testar arquivo', 'eye',
              'Lê cada item até o fim (conferindo as somas) sem gravar o conteúdo.', module='archives'),
+    FormTool('documents', DOC_CONVERT, 'Converter', 'Converter documento', 'TXT, MD, HTML, DOCX ou ODT em PDF, DOCX, MD, HTML ou texto', 'Converter documento', 'text',
+             'Leva títulos, parágrafos, negrito, itálico, links, listas, tabelas e código. Não reproduz o layout; imagens não são levadas.',
+             (_DOC_OUT,), module='documents'),
+    FormTool('documents', DOC_JOIN, 'Unir', 'Unir documentos', 'Juntar vários documentos em um só', 'Unir documentos', 'merge',
+             'Os documentos entram na ordem escolhida. Leva o conteúdo, não o layout.', (_DOC_OUT,), min_files=2, combine=True, module='documents'),
+    FormTool('documents', DOC_IMAGES, 'Imagens', 'Extrair imagens do documento', 'Salvar as imagens de um DOCX ou ODT em uma pasta', 'Extrair imagens', 'image',
+             'Copia as imagens incorporadas, sem recomprimir, para uma pasta nova.', module='documents', folder_output=True),
+    FormTool('documents', DOC_INFO, 'Informações', 'Informações do documento', 'Relatório com contagens, autor e alertas', 'Gerar relatório', 'eye',
+             'Conta palavras e mostra metadados, comentários, alterações controladas e macros.', module='documents'),
+    FormTool('documents', DOC_CLEAN, 'Limpar', 'Cópia sem metadados', 'Remover autor, título e datas de um DOCX ou ODT', 'Criar cópia limpa', 'metadata',
+             'Remove os metadados e o nome do autor. O texto, os comentários e as alterações controladas continuam.', module='documents'),
+    FormTool('documents', DOC_ENCODE, 'Codificação', 'Mudar a codificação', 'UTF-8 ou Windows-1252, fim de linha Windows ou Unix', 'Converter codificação', 'adjust',
+             'Vale para TXT, MD e HTML. O conteúdo não muda, só a forma de gravar.',
+             (_choice('doc_encoding', 'Codificação', ('utf-8', 'UTF-8'), ('utf-8-sig', 'UTF-8 com BOM'), ('cp1252', 'Windows-1252')),
+              _choice('doc_eol', 'Fim de linha', ('crlf', 'Windows (CRLF)'), ('lf', 'Unix (LF)'))), module='documents'),
 )
 
 BY_TARGET = {tool.target: tool for tool in TOOLS}
 TARGETS = tuple(BY_TARGET)
-CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES}
+CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES}
+CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos'}
 
 
 def category_tools(category: str) -> list[FormTool]:

@@ -55,7 +55,7 @@ CATEGORIES = OrderedDict([
     ('video', ('Vídeo', 'Corte, conversão e ajustes', False)),
     ('audio', ('Áudio', 'Informações e conversão de formato', True)),
     ('pdf', ('PDF', 'Ver páginas, extrair texto, separar e unir', True)),
-    ('documents', ('Documentos', 'Formatos de texto', False)),
+    ('documents', ('Documentos', 'TXT, MD, HTML, DOCX e ODT', True)),
     ('slides', ('Slides', 'Apresentações', False)),
     ('spreadsheets', ('Planilhas', 'Tabelas e dados', False)),
     ('epub', ('EPUB', 'Livros digitais', False)),
@@ -78,7 +78,6 @@ AUDIO_SUFFIXES = {'.mp3', '.m4a', '.aac', '.wav', '.flac', '.ogg', '.oga', '.opu
 PLANNED_TOOLS = {
     'video': [('Cortar trecho', 'Trim com preview'), ('Converter vídeo', 'Formatos e codecs locais'), ('Extrair quadro', 'Snapshot visual'), ('Comprimir vídeo', 'Qualidade e tamanho')],
     'audio': [('Metadados', 'Ver e limpar etiquetas e capa'), ('Canais', 'Mono, estéreo e downmix'), ('Cortar áudio', 'Seleção visual de trecho'), ('Normalizar volume', 'Métricas antes/depois'), ('Comprimir áudio', 'Bitrate e tamanho')],
-    'documents': [('Texto para PDF', 'TXT/Markdown'), ('DOCX', 'Importação/exportação controlada'), ('Visualizar documento', 'Prévia local')],
     'slides': [('PPTX ↔ PDF', 'Avisos de fidelidade'), ('Exportar slides', 'Imagens ou PDF')],
     'spreadsheets': [('CSV / TSV', 'Separador e codificação'), ('XLSX / ODS', 'Conversão local'), ('Planilha para PDF', 'Prévia antes de exportar')],
     'epub': [('EPUB ↔ texto', 'Conteúdo sem DRM'), ('EPUB para PDF', 'Reflow e limites de layout')],
@@ -155,6 +154,7 @@ LABELS = {
 }
 LABELS.update({tool.target: tool.title for tool in formtools.TOOLS})
 FUTURE_SUFFIXES = {
+    **{suffix: 'documents' for suffix in formtools.DOCUMENT_SUFFIXES},
     '.ass': 'subtitles', '.ssa': 'subtitles', '.tgz': 'archives', '.bz2': 'archives', '.xz': 'archives',
     '.mp4': 'video', '.mkv': 'video', '.mov': 'video', '.mp3': 'audio', '.wav': 'audio', '.flac': 'audio',
     '.docx': 'documents', '.odt': 'documents', '.txt': 'documents', '.pptx': 'slides', '.xlsx': 'spreadsheets',

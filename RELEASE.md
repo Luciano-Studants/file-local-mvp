@@ -1,6 +1,15 @@
+# Arquivo Local 0.9.55-phase2-dev — Categoria Documentos
+
+## Novidades da 0.9.55
+- Categoria **Documentos**: converter TXT/MD/HTML/DOCX/ODT em PDF, DOCX, Markdown, HTML ou texto; unir; extrair imagens (DOCX/ODT); relatório de informações; cópia sem metadados; mudar codificação e fim de linha.
+- A conversão leva o **conteúdo**, não o layout; imagens não são levadas; o PDF usa fontes padrão (caracteres fora do Windows-1252 viram «?», com aviso).
+- Dependências novas: defusedxml, markdown-it-py, mdurl. DOCX e ODT são lidos e escritos pelo próprio app.
+- Verificado no Linux; Windows depende da CI do PR. A saída DOCX ainda não foi aberta no Microsoft Word.
+
 # Arquivo Local 0.9.54-phase2-dev — Categoria ZIP (arquivos compactados)
 
 ## Novidades da 0.9.54
+- Correção: com o FFmpeg 9.1 (Windows), editar etiquetas de um OGG Vorbis deixava a cópia cerca de 10 ms mais longa; o corte final agora é restaurado.
 - Categoria **ZIP**: compactar (ZIP ou TAR.GZ, qualquer tipo de arquivo), extrair para pasta nova, listar e testar integridade (ZIP, TAR, TAR.GZ/BZ2/XZ, GZ, BZ2, XZ). Só biblioteca padrão.
 - Segurança na extração: sem `extractall`; nomes perigosos ou conflitantes recusam o arquivo inteiro; links e dispositivos são ignorados com aviso; limites de 512 MiB expandidos e 10.000 itens; ZIP com senha é recusado.
 - Fora por enquanto: RAR, 7z, compactar pastas e ZIP com senha.
