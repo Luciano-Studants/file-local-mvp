@@ -104,15 +104,16 @@ class RadialUITests(unittest.TestCase):
         panel.allow_close = True
         panel.close()
 
-    def test_panel_starts_with_category_chooser_and_future_categories_are_informational(self):
+    def test_panel_starts_with_category_chooser_and_every_category_is_active(self):
+        from workspace_panel import CATEGORIES
         controller=JobController(capabilities={'images':(True,'Pillow carregado.'),'pdf':(True,'pypdf carregado.')})
         panel=FeaturePanel(controller)
         self.assertIs(panel.pages.currentWidget(),panel.home_page)
         self.assertEqual(len(panel.category_buttons),10)
+        self.assertTrue(all(available for _label,_description,available in CATEGORIES.values()))
         panel.select_category('video')
         self.assertIs(panel.pages.currentWidget(),panel.category_page)
-        self.assertIn('ainda não executa',panel.category_help.text())
-        self.assertTrue(all(not panel.tool_grid.itemAt(i).widget().isEnabled() for i in range(panel.tool_grid.count())))
+        self.assertNotIn('ainda não executa',panel.category_help.text())
         panel.set_files(['/tmp/sample.mp4'])
         self.assertEqual(panel.active_category,'video')
         self.assertIsNone(panel.selected_tool)

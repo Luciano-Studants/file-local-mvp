@@ -66,6 +66,8 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 
 - [ ] Slides: criar PPTX com fotos de celular (orientação correta) e abrir no PowerPoint; «PDF fiel» de um PPTX, DOCX e XLSX com LibreOffice instalado; sem LibreOffice, conferir a mensagem.
 
+- [ ] Vídeo: com um vídeo de celular (vertical), converter para MP4 MPEG-4 e conferir a orientação; cortar sem recodificar e exato; extrair MP3; GIF; arquivo de ~400 MiB sem travar.
+
 ## Quando rodar o quê
 - Cada PR: só a camada 1 (automática).
 - Fim de categoria (Portão B): camadas 1 + 2 + 3, nas duas plataformas; os resultados de cada sistema valem separadamente.

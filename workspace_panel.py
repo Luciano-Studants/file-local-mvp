@@ -52,7 +52,7 @@ from visual_tools import (
 # chave -> (rótulo, descrição, ferramentas disponíveis)
 CATEGORIES = OrderedDict([
     ('images', ('Imagens', 'Edição visual e formatos', True)),
-    ('video', ('Vídeo', 'Corte, conversão e ajustes', False)),
+    ('video', ('Vídeo', 'MP4, MKV, MOV, WebM e outros', True)),
     ('audio', ('Áudio', 'Informações e conversão de formato', True)),
     ('pdf', ('PDF', 'Ver páginas, extrair texto, separar e unir', True)),
     ('documents', ('Documentos', 'TXT, MD, HTML, DOCX e ODT', True)),
@@ -76,7 +76,6 @@ READONLY_TOOLS = frozenset({AUDIO_INFO})
 AUDIO_SUFFIXES = {'.mp3', '.m4a', '.aac', '.wav', '.flac', '.ogg', '.oga', '.opus', '.aiff', '.aif', '.wma'}
 
 PLANNED_TOOLS = {
-    'video': [('Cortar trecho', 'Trim com preview'), ('Converter vídeo', 'Formatos e codecs locais'), ('Extrair quadro', 'Snapshot visual'), ('Comprimir vídeo', 'Qualidade e tamanho')],
     'audio': [('Metadados', 'Ver e limpar etiquetas e capa'), ('Canais', 'Mono, estéreo e downmix'), ('Cortar áudio', 'Seleção visual de trecho'), ('Normalizar volume', 'Métricas antes/depois'), ('Comprimir áudio', 'Bitrate e tamanho')],
 }
 
@@ -151,6 +150,7 @@ LABELS = {
 }
 LABELS.update({tool.target: tool.title for tool in formtools.TOOLS})
 FUTURE_SUFFIXES = {
+    '.webm': 'video', '.avi': 'video', '.wmv': 'video', '.m4v': 'video',
     '.odp': 'slides',
     '.csv': 'spreadsheets', '.tsv': 'spreadsheets',
     **{suffix: 'documents' for suffix in formtools.DOCUMENT_SUFFIXES},
