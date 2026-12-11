@@ -1,4 +1,5 @@
 import hashlib
+import shutil
 import sys
 import tempfile
 import unittest
@@ -141,6 +142,27 @@ class FaithfulPdfTests(unittest.TestCase):
         [out] = runner.run_job({'target': formtools.DOC_FAITHFUL, 'paths': [str(path)], 'output': str(self.dir)})
         self.assertIn('Olá layout', PdfReader(out).pages[0].extract_text())
         self.assertFalse([p for p in self.dir.iterdir() if p.name.startswith('.arquivo-local')])
+
+
+class ProfileCleanupTests(unittest.TestCase):
+    def test_drop_profile_retries_until_the_files_are_released(self):
+        import office
+        with tempfile.TemporaryDirectory() as folder:
+            profile = Path(folder) / "perfil"
+            profile.mkdir()
+            (profile / "x.tmp").write_text("a")
+            calls = []
+            real = shutil.rmtree
+
+            def flaky(path, ignore_errors=False):
+                calls.append(1)
+                if len(calls) >= 3:
+                    real(path, ignore_errors=True)
+
+            with mock.patch.object(office.shutil, "rmtree", flaky), mock.patch.object(office.time, "sleep"):
+                office._drop_profile(profile)
+            self.assertEqual(len(calls), 3)
+            self.assertFalse(profile.exists())
 
 
 if __name__ == '__main__':

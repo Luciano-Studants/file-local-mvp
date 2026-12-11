@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import documents
@@ -90,6 +91,17 @@ def _profile(folder: Path) -> None:
         + ''.join(items) + '</oor:items>\n', encoding='utf-8')
 
 
+def _drop_profile(profile: Path, wait: float = 20.0) -> None:
+    """No Windows o soffice.bin continua vivo por instantes depois que o iniciador sai e segura arquivos do perfil
+    (WinError 145 na limpeza). Tenta apagar com pausas; se ainda travar, a limpeza final do job tenta de novo."""
+    deadline = time.monotonic() + wait
+    while True:
+        shutil.rmtree(profile, ignore_errors=True)
+        if not profile.exists() or time.monotonic() >= deadline:
+            return
+        time.sleep(0.25)
+
+
 def run(target: str, paths: list[Path], job: dict, work: Path) -> tuple[list[tuple[Path, str, str]], list[str]]:
     tool = formtools.BY_TARGET[target]
     formtools.read_options(tool, job)
@@ -116,6 +128,8 @@ def run(target: str, paths: list[Path], job: dict, work: Path) -> tuple[list[tup
         raise OfficeError('O LibreOffice demorou demais e foi interrompido.') from error
     except OSError as error:
         raise OfficeError('Não foi possível executar o LibreOffice.') from error
+    finally:
+        _drop_profile(profile)
     result = work / 'entrada.pdf'
     if not result.is_file() or result.stat().st_size == 0:
         raise OfficeError('O LibreOffice não conseguiu converter este arquivo.')
