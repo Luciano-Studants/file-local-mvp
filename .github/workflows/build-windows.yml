@@ -30,6 +30,8 @@ jobs:
         run: |
           choco install tesseract -y --no-progress
           powershell -ExecutionPolicy Bypass -File tools\stage_tesseract.ps1
+      - name: FFmpeg LGPL (BtbN) para dentro do pacote
+        run: powershell -ExecutionPolicy Bypass -File tools\baixar_dependencias.ps1 -Somente ffmpeg
       - name: Roteiro de build (testes, qualidade, PyInstaller, verificação, instalador)
         run: powershell -ExecutionPolicy Bypass -File instalador\build_windows.ps1
       - name: Guardar os arquivos gerados
@@ -41,4 +43,5 @@ jobs:
             dist/*.zip
             dist/*.exe
             dist/relatorio-qualidade
+            ffmpeg/ORIGEM.txt
           if-no-files-found: warn

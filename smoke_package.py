@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import tempfile
+import wave
 from pathlib import Path
 
 from PIL import Image
@@ -31,5 +32,30 @@ with tempfile.TemporaryDirectory() as folder:
     output = Path(data['outputs'][0])
     with Image.open(output) as image:
         assert image.size == (20, 20)
+
+# Se o pacote foi gerado com FFmpeg, o programa empacotado precisa achá-lo e convertê-lo de verdade (sem o FFmpeg do PATH).
+if (root / 'ffmpeg').is_dir():
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / 'entrada.wav'
+        with wave.open(str(source), 'wb') as audio:
+            audio.setnchannels(1)
+            audio.setsampwidth(2)
+            audio.setframerate(8000)
+            audio.writeframes(bytes(16000))
+        system_only = str(Path(os.environ['SystemRoot']) / 'System32')
+        result = subprocess.run(
+            [str(executable), '--worker'],
+            input=json.dumps({'paths': [str(source)], 'target': 'Convert Audio', 'output': folder}),
+            text=True,
+            capture_output=True,
+            timeout=60,
+            env={**os.environ, 'PATH': system_only},
+        )
+        if result.returncode != 0:
+            raise RuntimeError(result.stderr or result.stdout)
+        data = json.loads(result.stdout)
+        assert data['ok'], data
+        assert Path(data['outputs'][0]).stat().st_size > 0
+    print('PASS: FFmpeg empacotado converteu WAV para MP3')
 
 print('PASS: janela empacotada e conversão PNG para JPEG no worker')
