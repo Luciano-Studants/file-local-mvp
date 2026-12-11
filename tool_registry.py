@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import formtools
+
 
 @dataclass(frozen=True)
 class ToolSpec:
@@ -268,11 +270,11 @@ BASE_STR_OPTIONS = frozenset({'background', 'out_format', 'out_flatten', 'rename
 
 
 def all_int_options() -> frozenset[str]:
-    return BASE_INT_OPTIONS | {key for spec in IMAGE_TOOLS for key in spec.int_options}
+    return BASE_INT_OPTIONS | formtools.option_keys('int') | {key for spec in IMAGE_TOOLS for key in spec.int_options}
 
 
 def all_str_options() -> frozenset[str]:
-    return BASE_STR_OPTIONS | {key for spec in IMAGE_TOOLS for key in spec.str_options}
+    return BASE_STR_OPTIONS | formtools.option_keys('choice') | {key for spec in IMAGE_TOOLS for key in spec.str_options}
 
 
 def all_path_options() -> frozenset[str]:

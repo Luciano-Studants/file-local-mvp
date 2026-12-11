@@ -19,9 +19,11 @@ import pdfform
 import pdfinfo
 import pdfredact
 import pdfstamp
+import importlib
 import tool_registry
+import formtools
 
-VERSION = '0.9.52-phase2-dev'
+VERSION = '0.9.53-phase2-dev'
 MAX_BYTES = 100 * 1024 * 1024
 AUDIO_MAX_BYTES = 512 * 1024 * 1024      # áudio e vídeo de entrada (o arquivo é lido em fluxo pelo FFmpeg, não carregado na memória)
 AUDIO_CONVERT='Convert Audio'
@@ -85,7 +87,7 @@ ROTATE_ANGLES = (0, 90, 180, 270)      # graus no sentido horário
 ADJUST_RANGE = 100
 REDACT_MAX_REGIONS = 50
 REDACT_MODES = ('black', 'pixelate')
-OPERATIONS = list(IMAGE_OUTPUTS) + ['Image → PDF', 'PDF → Text', 'PDF → Images', 'Merge PDFs', 'Split PDF', 'Organize PDF', 'Extract PDF Images', 'PDF OCR → PDF', 'PDF OCR → Text', 'Clean PDF', 'Compress PDF', 'Stamp PDF', 'Protect PDF', 'Unprotect PDF', 'Redact PDF', 'Fill PDF', AUDIO_CONVERT, AUDIO_TAGS, AUDIO_CHANNELS, AUDIO_TRIM, AUDIO_NORM, AUDIO_COMPRESS, AUDIO_BLEEP, AUDIO_VIZ]
+OPERATIONS = list(IMAGE_OUTPUTS) + ['Image → PDF', 'PDF → Text', 'PDF → Images', 'Merge PDFs', 'Split PDF', 'Organize PDF', 'Extract PDF Images', 'PDF OCR → PDF', 'PDF OCR → Text', 'Clean PDF', 'Compress PDF', 'Stamp PDF', 'Protect PDF', 'Unprotect PDF', 'Redact PDF', 'Fill PDF', AUDIO_CONVERT, AUDIO_TAGS, AUDIO_CHANNELS, AUDIO_TRIM, AUDIO_NORM, AUDIO_COMPRESS, AUDIO_BLEEP, AUDIO_VIZ, *formtools.TARGETS]
 RENAMEABLE_TARGETS = frozenset(IMAGE_OUTPUTS) | {'Image → PDF'}      # a colagem usa o mesmo padrão, com {nome} = «colagem»
 class ConversionError(ValueError): pass
 
@@ -1166,6 +1168,7 @@ def loss_report(paths, target, options=None):
     Devolve uma lista de frases. Reproduz as regras de `convert`; os testes comparam com as saídas reais para evitar divergência.
     """
     options=options or {}
+    if target in formtools.BY_TARGET: return [formtools.BY_TARGET[target].help,'O original não muda.']
     if target==tool_registry.PDF_IMAGES:
         out_key,out_quality,_flat=output_options_from(options,target,strict=False)
         dpi=options.get('pdf_dpi',pdfinfo.DPI_DEFAULT)
@@ -1480,6 +1483,22 @@ def convert(job):
     try: return _convert(job)
     finally: set_vector_width(previous)
 
+def _convert_form(tool,paths,job):
+    """Categorias de formulário (formtools): o módulo do núcleo prepara os arquivos e o motor publica."""
+    if not tool.combine and len(paths)!=1: raise ConversionError('Cada conversão aceita um arquivo; use a fila em lote.')
+    folder=output_folder(job.get('output') or paths[0].parent)
+    work_root=folder
+    if job.get('_work_root'):
+        work_root=output_folder(job['_work_root'])
+        if work_root.parent!=folder or not work_root.name.startswith('.arquivo-local-work-'):
+            raise ConversionError('Pasta de preparo do job inválida.')
+    module=importlib.import_module(tool.module)
+    with tempfile.TemporaryDirectory(prefix='.arquivo-local-tmp-',dir=work_root) as work:
+        try: outputs,notes=module.run(tool.target,paths,job,Path(work))
+        except ValueError as error: raise ConversionError(f'{paths[0].name}: {error}') from error
+        RUN_NOTES.extend(notes)
+        return [publish(stage,folder,stem,ext) for stage,stem,ext in outputs]
+
 def _convert(job):
     target=job.get('target')
     if target not in OPERATIONS: raise ConversionError('Operação não suportada.')
@@ -1487,6 +1506,7 @@ def _convert(job):
     if not isinstance(raws,list) or not 1<=len(raws)<=100: raise ConversionError('Selecione de 1 a 100 arquivos.')
     limit=AUDIO_MAX_BYTES if target in AUDIO_TARGETS else MAX_BYTES
     paths=[source_file(p,limit) for p in raws]
+    if target in formtools.BY_TARGET: return _convert_form(formtools.BY_TARGET[target],paths,job)
     if target not in ('Merge PDFs','Collage → PNG',ONEPDF) and len(paths)!=1: raise ConversionError('Cada conversão aceita um arquivo; use a fila em lote.')
     folder=output_folder(job.get('output') or paths[0].parent)
     work_root=folder

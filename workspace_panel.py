@@ -18,7 +18,9 @@ import theme
 from capabilities import describe_capabilities, probe_capabilities
 import bgremove
 import ocr
+import formtools
 import tool_registry
+from form_options import FormOptions
 from engine import OCR_TARGETS, ONEPDF, PDF_MAX_MARGIN_MM, PDF_MAX_PAGES, PDF_CLEAN, PDF_COMPRESS, PDF_PROTECT, PDF_UNPROTECT, PASSWORD_MIN, PDF_STAMP, PDF_REDACT, PDF_FORM, PDF_OCR_MAX_PAGES, PDF_OCR_PDF, PDF_OCR_TARGETS, PDF_OCR_TEXT, PDF_PAGES, onepdf_options_from, pdf_page_pixels
 import engine as engine_module
 from engine import BG_DEFAULT_MODEL, BG_TARGET, bg_options_from, VECTOR_INPUTS, VECTOR_MAX_WIDTH, set_vector_width, ConversionError, IMAGE_INPUTS, IMAGE_OUTPUTS, OUTPUT_FORMATS, RENAMEABLE_TARGETS, TOOL_SUFFIX, batch_rename_options, rename_options_from, rename_stem, RESIZE_MAX_SIDE, WATERMARK_POSITIONS, resize_target_size, SHAPE_KINDS, SHAPE_MAX_ITEMS, levels_image, levels_options_from, levels_resolve, luminance_histogram, shape_items_from, shapes_image, sharpen_image, sharpen_options_from, watermark_image, watermark_options_from
@@ -57,7 +59,7 @@ CATEGORIES = OrderedDict([
     ('slides', ('Slides', 'Apresentações', False)),
     ('spreadsheets', ('Planilhas', 'Tabelas e dados', False)),
     ('epub', ('EPUB', 'Livros digitais', False)),
-    ('subtitles', ('Legendas', 'SRT, VTT e texto', False)),
+    ('subtitles', ('Legendas', 'SRT, VTT, ASS e texto', True)),
     ('archives', ('ZIP', 'Compactação e extração', False)),
 ])
 
@@ -80,7 +82,6 @@ PLANNED_TOOLS = {
     'slides': [('PPTX ↔ PDF', 'Avisos de fidelidade'), ('Exportar slides', 'Imagens ou PDF')],
     'spreadsheets': [('CSV / TSV', 'Separador e codificação'), ('XLSX / ODS', 'Conversão local'), ('Planilha para PDF', 'Prévia antes de exportar')],
     'epub': [('EPUB ↔ texto', 'Conteúdo sem DRM'), ('EPUB para PDF', 'Reflow e limites de layout')],
-    'subtitles': [('SRT ↔ VTT', 'Conversão de legendas'), ('Ajustar tempos', 'Revisão de sincronização')],
     'archives': [('Criar ZIP', 'Compactação segura'), ('Extrair arquivos', 'Bloqueado até o reforço contra traversal e links')],
 }
 
@@ -122,6 +123,8 @@ TOOLS = {
     ],
 }
 
+TOOLS.update({category: [(tool.target, tool.label, tool.tip) for tool in formtools.category_tools(category)] for category in formtools.CATEGORY_SUFFIXES})
+
 # colunas de rodas por categoria: (tecla, subtítulo, alvos)
 WHEEL_COLUMNS = {
     'images': [
@@ -136,6 +139,8 @@ WHEEL_COLUMNS = {
     ],
 }
 
+WHEEL_COLUMNS.update({category: [('Shift', CATEGORIES[category][0], [tool.target for tool in formtools.category_tools(category)])] for category in formtools.CATEGORY_SUFFIXES})
+
 BASIC_CONVERSIONS = {'JPEG', 'PNG', 'WEBP', 'TIFF', 'BMP', 'Image → PDF'}
 QUALITY_PRESETS = [('Leve · 95', 95), ('Equilibrado · 88', 88), ('Pequeno · 70', 70), ('Mínimo · 50', 50), ('Personalizado', None)]
 ESTIMATE_MAX_PIXELS = 12_000_000
@@ -149,7 +154,9 @@ LABELS = {
     AUDIO_INFO: 'Informações do áudio', AUDIO_CONVERT: 'Converter áudio', AUDIO_TAGS: 'Metadados do áudio', AUDIO_CHANNELS: 'Canais do áudio', AUDIO_TRIM: 'Cortar áudio', AUDIO_NORM: 'Normalizar volume', AUDIO_COMPRESS: 'Comprimir áudio', AUDIO_BLEEP: 'Bleep no áudio', AUDIO_VIZ: 'Visualizador em MP4',
     'Split PDF': 'Dividir e extrair páginas do PDF', 'Organize PDF': 'Organizar páginas do PDF', 'Merge PDFs': 'Unir PDFs',
 }
+LABELS.update({tool.target: tool.title for tool in formtools.TOOLS})
 FUTURE_SUFFIXES = {
+    '.ass': 'subtitles', '.ssa': 'subtitles',
     '.mp4': 'video', '.mkv': 'video', '.mov': 'video', '.mp3': 'audio', '.wav': 'audio', '.flac': 'audio',
     '.docx': 'documents', '.odt': 'documents', '.txt': 'documents', '.pptx': 'slides', '.xlsx': 'spreadsheets',
     '.ods': 'spreadsheets', '.epub': 'epub', '.srt': 'subtitles', '.vtt': 'subtitles', '.zip': 'archives',
@@ -551,6 +558,7 @@ class FeaturePanel(QMainWindow):
             fm_row.addWidget(button)
         self.fm_info = QLabel(''); self.fm_info.setWordWrap(True); self.fm_info.setTextFormat(Qt.TextFormat.PlainText)
         self.cp_level = ChipGroup(['Leve', 'Médio', 'Forte'], per_row=3); self.cp_level.setCurrentIndex(1)
+        self.form_options = FormOptions()
         self.ac_format = ChipGroup(['MP3', 'M4A', 'FLAC', 'OGG', 'Opus', 'WAV', 'AIFF'], per_row=4)
         self.ac_quality = ChipGroup(['Baixa', 'Média', 'Alta'], per_row=3); self.ac_quality.setCurrentIndex(1)
         self.ac_tags = ChipGroup(['Manter', 'Remover'], per_row=2)
@@ -703,6 +711,7 @@ class FeaturePanel(QMainWindow):
                 ('rdhelp', 'Áreas', self.rd_help), ('rdbuttons', '', self.rd_buttons), ('rdterms', 'Termos', self.rd_terms), ('rdpresets', 'Dados pessoais', self.rd_presets), ('rddpi', 'Resolução', self.rd_dpi), ('rdinfo', 'Resumo', self.rd_info),
                 ('sstart', 'Primeiro nº', self.st_start), ('spages', 'Páginas', self.st_pages), ('sinfo', 'Exemplo', self.st_info),
                 ('plevel', 'Nível', self.cp_level), ('pinfo', 'Resultado', self.cp_info),
+                ('xform', '', self.form_options),
                 ('aformat', 'Formato', self.ac_format), ('aquality', 'Qualidade', self.ac_quality), ('atags', 'Etiquetas', self.ac_tags), ('ainfo', 'Resultado', self.ac_info),
                 ('blist', 'Trechos', self.bl_list), ('bbuttons', '', self.bl_buttons), ('bmode', 'Cobrir com', self.bl_mode), ('btone', 'Tom', self.bl_tone), ('bquality', 'Qualidade', self.bl_quality), ('btags', 'Etiquetas e capa', self.bl_tags), ('binfo', 'Resultado', self.bl_info),
                 ('vzstyle', 'Estilo', self.vz_style), ('vzsize', 'Tamanho', self.vz_size), ('vztags', 'Etiquetas', self.vz_tags), ('vzinfo', '', self.vz_info),
@@ -925,6 +934,8 @@ class FeaturePanel(QMainWindow):
     def _capability_for(self, target: str):
         if target.startswith(tool_registry.AUDIO_GROUP_PREFIX) or target in (AUDIO_INFO, AUDIO_CONVERT, AUDIO_TAGS, AUDIO_CHANNELS, AUDIO_TRIM, AUDIO_NORM, AUDIO_COMPRESS, AUDIO_BLEEP, AUDIO_VIZ):
             return self.controller.capabilities.get('audio', (False, 'FFmpeg indisponível.'))
+        if target in formtools.BY_TARGET:
+            return self.controller.capabilities.get(formtools.BY_TARGET[target].category, (False, 'Dependência indisponível.'))
         key = 'images' if target in IMAGE_TARGETS or target.startswith(tool_registry.GROUP_PREFIX) else 'pdf'
         return self.controller.capabilities.get(key, (False, 'Dependência indisponível.'))
 
@@ -997,7 +1008,7 @@ class FeaturePanel(QMainWindow):
             elif targets and targets[0].startswith(tool_registry.AUDIO_GROUP_PREFIX):
                 actions = audio_tool_actions()
             else:
-                actions = [RadialAction(descriptions[target][0], target, descriptions[target][1]) for target in targets]
+                actions = [RadialAction(descriptions[target][0], target, descriptions[target][1], formtools.BY_TARGET[target].icon if target in formtools.BY_TARGET else '') for target in targets]
             enabled, reason = self._capability_for(targets[0])
             wheel = RadialWheel(actions, 'Escolha', 330, disabled=() if enabled else range(len(actions)))
             wheel.setToolTip('' if enabled else reason)
@@ -1044,6 +1055,8 @@ class FeaturePanel(QMainWindow):
         self.operation.setCurrentIndex(self.operation.findData(target))
         self.operation.blockSignals(False)
         self.tool_title.setText(LABELS.get(target, target))
+        if target in formtools.BY_TARGET:
+            self.run_button.setText(formtools.BY_TARGET[target].run_label)
         description = next((d for tools in TOOLS.values() for t, _label, d in tools if t == target), 'Ferramenta local.')
         self.tool_description.setText(description)
         self.open_button.setEnabled(bool(self.last_output_dir))
@@ -1081,8 +1094,29 @@ class FeaturePanel(QMainWindow):
             self._prepare_stage(self.selected_tool)
             self._show_tool_controls(self.selected_tool)
 
+    def _show_form_stage(self, tool):
+        """Categorias de formulário: a prévia lista os arquivos que entram, na ordem, e explica a ferramenta."""
+        suffixes = formtools.CATEGORY_SUFFIXES[tool.category]
+        names = [Path(path).name for path in self.files if Path(path).suffix.lower() in suffixes]
+        listing = '\n'.join(names[:12]) + (f'\n… mais {len(names) - 12}' if len(names) > 12 else '')
+        accepted = ' '.join(sorted(suffixes))
+        self._stage_message(f'{listing}\n\n{tool.help}' if names else f'{tool.help}\n\nAbra ou solte um arquivo ({accepted}).')
+
+    def _run_form(self, tool):
+        suffixes = formtools.CATEGORY_SUFFIXES[tool.category]
+        files = [path for path in self.files if Path(path).suffix.lower() in suffixes]
+        if len(files) < tool.min_files or len(files) != len(self.files):
+            self.status.setText(f'Escolha {"pelo menos " + str(tool.min_files) + " arquivos" if tool.min_files > 1 else "um arquivo"} {" ".join(sorted(suffixes))}, sem outros tipos.')
+            return
+        if self.controller.start_job(files, tool.target, self.form_options.values()):
+            self.status.setText('Na fila.')
+
     def _prepare_stage(self, target: str):
         self._sync_vector_width()
+        if target in formtools.BY_TARGET:
+            self.preview_button.setVisible(False)
+            self._show_form_stage(formtools.BY_TARGET[target])
+            return
         self.preview_button.setVisible(target == 'Crop → PNG')
         self.redact_regions = []
         self._update_redact_help()
@@ -1407,6 +1441,9 @@ class FeaturePanel(QMainWindow):
             'PDF → Images': ('pimgdpi', 'pimgpages', 'pimginfo'),
             'Redact → PNG': ('rmode', *(('rblock',) if self.redact_mode.currentIndex() == 1 else ()), 'rhelp', 'rbuttons'),
         }.get(target, ())
+        if target in formtools.BY_TARGET:
+            self.form_options.set_tool(formtools.BY_TARGET[target])
+            visible = ('xform',) if formtools.BY_TARGET[target].fields else ()
         if target in tool_registry.FORMAT_TARGETS:
             index = max(0, self.out_format.currentIndex())          # 0 PNG, 1 JPEG, 2 WebP, 3 TIFF, 4 BMP, 5 GIF, 6 ICO, 7 AVIF, 8 HEIC
             visible = (*visible, 'ofmt', *(('oqual',) if index in (1, 2, 7, 8) else ()), *(('oflat',) if index in (1, 4) else ()))
@@ -1469,7 +1506,7 @@ class FeaturePanel(QMainWindow):
             'Merge PDFs': 'Os PDFs são unidos na ordem da lista (arraste ou use Subir e Descer). Para usar só parte de um arquivo, selecione-o e escreva as páginas, como 1-3,7. Cada arquivo ganha um marcador com o nome dele; formulários, anexos e assinaturas não são preservados. Os originais não mudam.',
         }
         self.tool_hint.setText(hints.get(target, 'A operação cria um novo arquivo; o original fica intacto.'))
-        self.run_button.setText(self._run_text(target) if target in tool_registry.FORMAT_TARGETS else {**{spec.target: spec.run_label for spec in tool_registry.IMAGE_TOOLS},
+        self.run_button.setText(formtools.BY_TARGET[target].run_label if target in formtools.BY_TARGET else self._run_text(target) if target in tool_registry.FORMAT_TARGETS else {**{spec.target: spec.run_label for spec in tool_registry.IMAGE_TOOLS},
                                  'PDF → Text': 'Extrair texto', 'Extract PDF Images': 'Extrair imagens', PDF_PROTECT: 'Proteger com senha', PDF_UNPROTECT: 'Remover senha', PDF_STAMP: 'Aplicar carimbo', PDF_REDACT: 'Tarjar PDF', PDF_FORM: 'Gerar PDF preenchido', PDF_COMPRESS: 'Comprimir PDF', AUDIO_CONVERT: 'Converter áudio', AUDIO_TAGS: 'Salvar etiquetas', AUDIO_CHANNELS: 'Mudar os canais', AUDIO_TRIM: 'Cortar o áudio', AUDIO_NORM: 'Normalizar o volume', AUDIO_COMPRESS: 'Comprimir o áudio', AUDIO_BLEEP: 'Cobrir trechos com bleep', AUDIO_VIZ: 'Gerar o vídeo MP4', PDF_CLEAN: 'Gerar cópia limpa', PDF_OCR_PDF: 'Gerar PDF pesquisável', PDF_OCR_TEXT: 'Reconhecer texto', 'Split PDF': 'Dividir PDF', 'Organize PDF': 'Salvar PDF organizado', 'Merge PDFs': 'Unir PDFs'}.get(target, 'Converter'))
         if target == 'Split PDF':
             self._split_changed()
@@ -3616,6 +3653,8 @@ class FeaturePanel(QMainWindow):
     # execução e fila
     # ------------------------------------------------------------------
     def run_selected(self):
+        if self.selected_tool in formtools.BY_TARGET:
+            self._run_form(formtools.BY_TARGET[self.selected_tool]); return
         target = self.selected_tool or self.operation.currentData()
         if not self.files:
             QMessageBox.information(self, 'Arquivo Local', 'Abra um arquivo antes de usar a ferramenta.')

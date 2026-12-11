@@ -1,0 +1,34 @@
+"""Formulário Qt gerado a partir de `formtools.FormTool.fields` (uma linha por campo)."""
+from __future__ import annotations
+
+from PySide6.QtWidgets import QComboBox, QFormLayout, QSpinBox, QWidget
+
+
+class FormOptions(QWidget):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.layout_ = QFormLayout(self)
+        self.layout_.setContentsMargins(0, 0, 0, 0)
+        self.layout_.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows)
+        self.inputs: dict[str, QWidget] = {}
+
+    def set_tool(self, tool):
+        while self.layout_.rowCount():
+            self.layout_.removeRow(0)
+        self.inputs = {}
+        for field in tool.fields:
+            if field.kind == 'choice':
+                widget = QComboBox()
+                for value, label in field.choices:
+                    widget.addItem(label, value)
+            else:
+                widget = QSpinBox()
+                widget.setRange(field.minimum, field.maximum)
+                widget.setValue(field.default)
+                widget.setSuffix(field.suffix)
+            widget.setAccessibleName(field.label)
+            self.inputs[field.key] = widget
+            self.layout_.addRow(field.label, widget)
+
+    def values(self) -> dict:
+        return {key: widget.currentData() if isinstance(widget, QComboBox) else widget.value() for key, widget in self.inputs.items()}

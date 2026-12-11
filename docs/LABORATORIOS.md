@@ -54,6 +54,8 @@ python tools\quality_suite.py --only audio --out quality-audio
 - [ ] `.\dev.ps1 build` (ou workflow «Build Windows»): o pacote portátil e o instalador abrem e convertem um áudio sem Python instalado.
 Registrar resultado no Project («Registro de continuidade») e abrir issue para cada falha, com a versão do FFmpeg.
 
+- [ ] Legendas: arrastar um .srt e conferir a roda (Converter, Sincronizar, Corrigir, Dividir, Verificar); sincronizar +500 ms e abrir no player; unir dois arquivos pelo painel; legenda antiga (Windows-1252) mantém os acentos.
+
 ## Quando rodar o quê
 - Cada PR: só a camada 1 (automática).
 - Fim de categoria (Portão B): camadas 1 + 2 + 3, nas duas plataformas; os resultados de cada sistema valem separadamente.

@@ -1,3 +1,10 @@
+# Arquivo Local 0.9.53-phase2-dev — Categoria Legendas
+
+## Novidades da 0.9.53
+- Categoria **Legendas** (SRT, WebVTT, ASS, SSA): converter (SRT/VTT/texto), sincronizar (deslocamento e FPS), corrigir, unir, dividir e verificar. Só biblioteca padrão; até 5 MiB e 20.000 falas.
+- Base declarativa para as próximas categorias: `formtools.py` (ferramentas e campos) e `form_options.py` (formulário gerado). Motor, bandeja, painel e roda derivam dela.
+- Verificado no Linux; Windows depende da CI do PR.
+
 # Arquivo Local 0.9.52-phase2-dev — Dependências atualizadas e versão corrigida
 
 ## Novidades da 0.9.52

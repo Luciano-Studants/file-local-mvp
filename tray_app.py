@@ -22,10 +22,12 @@ from settings import Settings, load_settings, save_settings
 from ipc import PathServer
 from file_actions import format_path_lines, terminal_directory, validate_selection
 from shelf import FileShelf
+import formtools
 import tool_registry
 from workspace_panel import FeaturePanel
 
 LABELS = {
+    **{tool.target: tool.title for tool in formtools.TOOLS},
     'PNG': 'Imagem → PNG',
     'JPEG': 'Imagem → JPEG',
     'WEBP': 'Imagem → WebP',
@@ -114,7 +116,8 @@ class JobController(QObject):
         if target not in OPERATIONS:
             self.notify('Arquivo Local', 'Operação desconhecida; job não enfileirado.')
             return False
-        capability_key = 'images' if target in {'JPEG', 'PNG', 'WEBP', 'TIFF', 'BMP', 'Image → PDF', *tool_registry.TARGETS} else 'pdf'
+        form = formtools.BY_TARGET.get(target)
+        capability_key = form.category if form else 'images' if target in {'JPEG', 'PNG', 'WEBP', 'TIFF', 'BMP', 'Image → PDF', *tool_registry.TARGETS} else 'pdf'
         available, reason = self.capabilities.get(capability_key, (False, 'Capacidade não verificada.'))
         if not available:
             self.notify('Arquivo Local', f'Operação indisponível: {reason}')
@@ -122,7 +125,7 @@ class JobController(QObject):
         if not paths:
             self.notify('Arquivo Local', 'Escolha pelo menos um arquivo.')
             return False
-        if len(paths) > 100 or (target == 'Merge PDFs' and len(paths) < 2) or (target == 'Organize PDF' and len(paths) != 1) or (target == 'Collage → PNG' and not 2 <= len(paths) <= COLLAGE_MAX) or (target == 'Images → One PDF' and len(paths) < 2) or (target in tool_registry.BY_TARGET and tool_registry.BY_TARGET[target].single_file and len(paths) != 1):
+        if len(paths) > 100 or (form and len(paths) < form.min_files) or (target == 'Merge PDFs' and len(paths) < 2) or (target == 'Organize PDF' and len(paths) != 1) or (target == 'Collage → PNG' and not 2 <= len(paths) <= COLLAGE_MAX) or (target == 'Images → One PDF' and len(paths) < 2) or (target in tool_registry.BY_TARGET and tool_registry.BY_TARGET[target].single_file and len(paths) != 1):
             self.notify('Arquivo Local', 'Quantidade de arquivos incompatível com esta operação.')
             return False
         integer_options = tool_registry.all_int_options()
@@ -158,7 +161,7 @@ class JobController(QObject):
                 self.notify('Arquivo Local', 'Opções do job inválidas.')
                 return False
         to_folder = options.pop('to_folder', '') == 'on'
-        if target in ('Merge PDFs', 'Collage → PNG', 'Images → One PDF'):
+        if target in ('Merge PDFs', 'Collage → PNG', 'Images → One PDF') or (form and form.combine):
             jobs = [{'paths': list(paths), 'target': target, 'options': dict(options)}]
         else:
             jobs = [{'paths': [path], 'target': target, 'options': dict(options)} for path in paths]
@@ -454,6 +457,9 @@ class TrayApplication:
             if action.target in tool_targets:
                 target=tool_targets[action.target]
                 self.show_panel(checked,target)
+                return
+            if action.target in formtools.BY_TARGET and formtools.BY_TARGET[action.target].fields:
+                self.show_panel(checked,action.target)
                 return
             if action.target in OPERATIONS:
                 self.controller.start_job(checked,action.target,{'to_folder':'on'} if len(checked) > 1 else {})
