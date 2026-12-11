@@ -92,7 +92,7 @@ class ConversionTests(unittest.TestCase):
         with self.assertRaisesRegex(ConversionError,'200'):convert(self.job('Split PDF',[self.pdf(pages=201)]))
     def test_only_delivered_categories_are_enabled(self):
         self.assertEqual(set(OPERATIONS) - set(formtools.TARGETS), {'PNG', 'JPEG', 'WEBP', 'TIFF', 'BMP', 'Image → PDF', 'Crop → PNG', 'Canvas → PNG', 'Annotate → PNG', 'Compress → JPEG', 'Collage → PNG', 'Backdrop → PNG', 'Remove Background → PNG', 'Redact → PNG', 'Clean → PNG', 'Adjust → PNG', 'Resize → PNG', 'Rotate → PNG', 'Watermark → PNG', 'Sharpen → PNG', 'Levels → PNG', 'Shapes → PNG', 'Images → One PDF', 'OCR → Text', 'OCR → PDF', 'PDF → Text', 'PDF → Images', 'Merge PDFs', 'Split PDF', 'Organize PDF', 'Extract PDF Images', 'PDF OCR → PDF', 'PDF OCR → Text', 'Clean PDF', 'Compress PDF', 'Stamp PDF', 'Protect PDF', 'Unprotect PDF', 'Redact PDF', 'Fill PDF', 'Convert Audio', 'Audio Tags', 'Audio Channels', 'Audio Trim', 'Audio Normalize', 'Compress Audio', 'Audio Bleep', 'Audio Visualizer'})
-        self.assertEqual({t.category for t in formtools.TOOLS}, {'subtitles', 'archives', 'documents', 'spreadsheets', 'epub'})
+        self.assertEqual({t.category for t in formtools.TOOLS}, {'subtitles', 'archives', 'documents', 'spreadsheets', 'epub', 'slides'})
         for target in ('MP3', 'SRT → VTT', 'SHA-256'):
             with self.subTest(target=target), self.assertRaises(ConversionError):
                 convert(self.job(target))
