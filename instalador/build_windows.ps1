@@ -41,7 +41,7 @@ Step 'Teste de fumaça do programa empacotado'
 if ($LASTEXITCODE -ne 0) { throw 'smoke_package.py falhou' }
 
 Step 'Criando o instalador (Inno Setup), se existir'
-$iscc = @("$env:ProgramFiles(x86)\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
+$iscc = @("${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe", "$env:ProgramFiles\Inno Setup 6\ISCC.exe", "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($iscc) {
     $appVersion = (& $py -c "from engine import VERSION; print(VERSION)").Trim()
     & $iscc "/DAppVersion=$appVersion" instalador\ArquivoLocal.iss
