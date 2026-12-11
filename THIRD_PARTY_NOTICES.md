@@ -23,3 +23,5 @@ O FFmpeg/ffprobe (0.9.43, categoria Áudio) é usado como programa externo, em p
 A categoria Documentos (0.9.55) usa `defusedxml` 0.7.1 (PSF-2.0, leitura segura de XML), `markdown-it-py` 4.3.0 (MIT, inclui trechos do markdown-it, MIT) e `mdurl` 0.1.2 (MIT); textos em `licenses/`.
 
 A categoria Planilhas (0.9.56) usa `openpyxl` 3.1.5 (MIT) e `et-xmlfile` 2.0.0 (MIT; inclui código sob a licença PSF); textos em `licenses/`.
+
+A categoria Slides (0.9.58) usa `python-pptx` 1.0.2 (MIT), `lxml` 6.2.1 (BSD-3-Clause; embute libxml2 e libxslt, MIT), `XlsxWriter` 3.3.5 (BSD-2-Clause) e `typing_extensions` 4.16.0 (PSF-2.0); textos em `licenses/`. O «PDF fiel» chama o LibreOffice instalado pela pessoa, que **não** é distribuído.

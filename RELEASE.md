@@ -1,3 +1,11 @@
+# Arquivo Local 0.9.58-phase2-dev — Categoria Slides e PDF fiel
+
+## Novidades da 0.9.58
+- Categoria **Slides**: texto e notas de PPTX/ODP (TXT, DOCX, Markdown ou PDF); criar PPTX a partir de imagens ou PDF (cada slide é uma imagem); extrair imagens; informações; cópia sem metadados.
+- **PDF fiel** (Documentos, Slides e Planilhas): mantém o layout usando o LibreOffice **instalado pela pessoa** (opcional, não distribuído). Arquivos que buscam conteúdo externo são recusados; perfil descartável com macros desligadas e proxy bloqueado. PPT/DOC/XLS antigos não são aceitos.
+- Dependências novas: python-pptx, lxml, XlsxWriter, typing_extensions.
+- Verificado no Linux (LibreOffice real); falta Windows com LibreOffice e abrir o PPTX no PowerPoint.
+
 # Arquivo Local 0.9.57-phase2-dev — Categoria EPUB
 
 ## Novidades da 0.9.57

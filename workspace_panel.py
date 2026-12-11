@@ -56,7 +56,7 @@ CATEGORIES = OrderedDict([
     ('audio', ('Áudio', 'Informações e conversão de formato', True)),
     ('pdf', ('PDF', 'Ver páginas, extrair texto, separar e unir', True)),
     ('documents', ('Documentos', 'TXT, MD, HTML, DOCX e ODT', True)),
-    ('slides', ('Slides', 'Apresentações', False)),
+    ('slides', ('Slides', 'PPTX e ODP', True)),
     ('spreadsheets', ('Planilhas', 'CSV, TSV, XLSX e ODS', True)),
     ('epub', ('EPUB', 'Livros digitais sem DRM', True)),
     ('subtitles', ('Legendas', 'SRT, VTT, ASS e texto', True)),
@@ -78,7 +78,6 @@ AUDIO_SUFFIXES = {'.mp3', '.m4a', '.aac', '.wav', '.flac', '.ogg', '.oga', '.opu
 PLANNED_TOOLS = {
     'video': [('Cortar trecho', 'Trim com preview'), ('Converter vídeo', 'Formatos e codecs locais'), ('Extrair quadro', 'Snapshot visual'), ('Comprimir vídeo', 'Qualidade e tamanho')],
     'audio': [('Metadados', 'Ver e limpar etiquetas e capa'), ('Canais', 'Mono, estéreo e downmix'), ('Cortar áudio', 'Seleção visual de trecho'), ('Normalizar volume', 'Métricas antes/depois'), ('Comprimir áudio', 'Bitrate e tamanho')],
-    'slides': [('PPTX ↔ PDF', 'Avisos de fidelidade'), ('Exportar slides', 'Imagens ou PDF')],
 }
 
 # alvo do motor, rótulo curto (usado na roda e nos cartões), descrição
@@ -152,6 +151,7 @@ LABELS = {
 }
 LABELS.update({tool.target: tool.title for tool in formtools.TOOLS})
 FUTURE_SUFFIXES = {
+    '.odp': 'slides',
     '.csv': 'spreadsheets', '.tsv': 'spreadsheets',
     **{suffix: 'documents' for suffix in formtools.DOCUMENT_SUFFIXES},
     '.ass': 'subtitles', '.ssa': 'subtitles', '.tgz': 'archives', '.bz2': 'archives', '.xz': 'archives',
@@ -1095,6 +1095,7 @@ class FeaturePanel(QMainWindow):
     def _show_form_stage(self, tool):
         """Categorias de formulário: a prévia lista os arquivos que entram, na ordem, e explica a ferramenta."""
         suffixes = formtools.CATEGORY_SUFFIXES[tool.category]
+        suffixes = tool.accepts or suffixes
         names = [Path(path).name for path in self.files if tool.any_input or Path(path).suffix.lower() in suffixes]
         listing = '\n'.join(names[:12]) + (f'\n… mais {len(names) - 12}' if len(names) > 12 else '')
         accepted = 'qualquer tipo' if tool.any_input else ' '.join(sorted(suffixes))
@@ -1102,6 +1103,7 @@ class FeaturePanel(QMainWindow):
 
     def _run_form(self, tool):
         suffixes = formtools.CATEGORY_SUFFIXES[tool.category]
+        suffixes = tool.accepts or suffixes
         files = [path for path in self.files if tool.any_input or Path(path).suffix.lower() in suffixes]
         if len(files) < tool.min_files or len(files) != len(self.files):
             self.status.setText(f'Escolha {"pelo menos " + str(tool.min_files) + " arquivos" if tool.min_files > 1 else "um arquivo"} {"de qualquer tipo" if tool.any_input else " ".join(sorted(suffixes)) + ", sem outros tipos"}.')

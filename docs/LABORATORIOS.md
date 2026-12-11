@@ -64,6 +64,8 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 
 - [ ] EPUB: abrir num leitor o EPUB criado a partir de um .md; converter um livro real sem DRM; editar título e conferir no leitor.
 
+- [ ] Slides: criar PPTX com fotos de celular (orientação correta) e abrir no PowerPoint; «PDF fiel» de um PPTX, DOCX e XLSX com LibreOffice instalado; sem LibreOffice, conferir a mensagem.
+
 ## Quando rodar o quê
 - Cada PR: só a camada 1 (automática).
 - Fim de categoria (Portão B): camadas 1 + 2 + 3, nas duas plataformas; os resultados de cada sistema valem separadamente.

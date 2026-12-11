@@ -91,7 +91,8 @@ def _pack_actions() -> list[RadialAction]:
 
 
 def form_tool_actions(category: str, selected: int = 1) -> list[RadialAction]:
-    return [RadialAction(tool.label, tool.target, tool.tip) for tool in formtools.category_tools(category) if selected >= tool.min_files]
+    return [RadialAction(tool.label, tool.target, tool.tip) for tool in formtools.category_tools(category)
+            if selected >= tool.min_files and (not tool.accepts or tool.accepts <= formtools.CATEGORY_SUFFIXES[category])]
 
 
 def flatten_actions(actions) -> list[RadialAction]:

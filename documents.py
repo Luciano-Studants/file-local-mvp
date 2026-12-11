@@ -825,14 +825,14 @@ def write(blocks, kind: str, work: Path, title: str) -> tuple[Path, list[str]]:
 
 # ---------------------------------------------------------------- imagens, informações, limpeza, codificação
 
-def _media_members(bundle, suffix):
-    prefix = 'word/media/' if suffix == '.docx' else 'Pictures/'
+def media_members(bundle, suffix):
+    prefix = {'.docx': 'word/media/', '.pptx': 'ppt/media/'}.get(suffix, 'Pictures/')
     return [i for i in bundle.infolist() if i.filename.startswith(prefix) and Path(i.filename).suffix.lower() in IMAGE_EXT]
 
 
 def extract_images(path: Path, folder: Path) -> int:
     with open_package(path) as bundle:
-        members = _media_members(bundle, path.suffix.lower())
+        members = media_members(bundle, path.suffix.lower())
         for number, info in enumerate(members, 1):
             # o nome vem do app, não do documento
             (folder / f'imagem-{number:03d}{Path(info.filename).suffix.lower()}').write_bytes(part(bundle, info.filename))
@@ -855,7 +855,7 @@ def info_report(path: Path) -> str:
     if suffix in ('.docx', '.odt'):
         with open_package(path) as bundle:
             names = set(bundle.namelist())
-            lines.append(f'Imagens: {len(_media_members(bundle, suffix))}')
+            lines.append(f'Imagens: {len(media_members(bundle, suffix))}')
             meta = 'docProps/core.xml' if suffix == '.docx' else 'meta.xml'
             if meta in names:
                 tree = xml(bundle, meta)
@@ -888,10 +888,12 @@ def clean_copy(path: Path, target: Path) -> list[str]:
             if name.startswith(('docProps/thumbnail', 'Thumbnails/')):
                 continue                                   # miniatura é uma prévia do conteúdo
             data = b'' if info.is_dir() else part(bundle, name)
-            if suffix == '.docx':
+            if suffix in ('.docx', '.pptx'):
                 data = {'docProps/core.xml': _EMPTY_CORE, 'docProps/app.xml': _EMPTY_APP, 'docProps/custom.xml': _EMPTY_CUSTOM}.get(name, data)
                 if name == '_rels/.rels':
                     data = re.sub(rb'<Relationship\b[^>]*Target="/?docProps/thumbnail[^>]*/>', b'', data)
+                elif name in ('ppt/commentAuthors.xml', 'ppt/authors.xml'):
+                    data = re.sub(rb'\b(name|initials|userId)="[^"]*"', rb'\1=""', data)
                 elif name.startswith('word/') and name.endswith('.xml'):
                     data = re.sub(rb'\b(w\d*:(?:author|initials|userId))="[^"]*"', rb'\1=""', data)
                     data = re.sub(rb'\bw:date="[^"]*"', b'w:date="2000-01-01T00:00:00Z"', data)

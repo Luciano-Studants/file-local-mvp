@@ -51,6 +51,8 @@ required = [
     'ArquivoLocal/source/Desktop/subtitles.py',
     'ArquivoLocal/source/Desktop/archives.py',
     'ArquivoLocal/source/Desktop/documents.py',
+    'ArquivoLocal/source/Desktop/slides.py',
+    'ArquivoLocal/source/Desktop/office.py',
     'ArquivoLocal/source/Desktop/epub.py',
     'ArquivoLocal/source/Desktop/spreadsheets.py',
     'ArquivoLocal/source/Desktop/textio.py',

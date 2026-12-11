@@ -83,3 +83,5 @@ Registradas em `docs/ADR-*.md`. A decisão sobre linguagem e multiplataforma est
 27. **Planilhas (0.9.56):** `spreadsheets.py` lê CSV/TSV (separador detectado, tudo como texto), XLSX (openpyxl somente leitura) e ODS (zip + defusedxml) e grava XLSX, ODS, CSV/TSV e JSON; limite global de células; texto nunca vira fórmula.
 
 28. **EPUB (0.9.57):** `epub.py` segue container → OPF → spine, reaproveita o leitor HTML dos documentos, recusa DRM e caminhos que saem do arquivo, edita título/autor sem reescrever o resto do OPF e cria EPUB 3. `formtools` ganhou o campo `text`.
+
+29. **Slides e PDF fiel (0.9.58):** `slides.py` lê PPTX/ODP por zip + defusedxml e cria PPTX visual com python-pptx (renderiza PDF com pypdfium2). `office.py` chama o LibreOffice do sistema com perfil descartável, depois de recusar referências externas (relacionamentos externos, campos INCLUDE/DDE, xlink remoto). `FormTool.accepts` permite entradas diferentes das da categoria.

@@ -37,6 +37,7 @@ class FormTool:
     module: str = ''
     any_input: bool = False         # aceita arquivo de qualquer tipo (ex.: compactar)
     folder_output: bool = False     # a saída é uma pasta nova
+    accepts: frozenset = frozenset()  # entradas diferentes das da categoria (vazio = as da categoria)
 
 
 def _choice(key, label, *choices):
@@ -68,6 +69,17 @@ _SHEET_OUT = (_choice('sheet_format', 'Formato de saída', ('xlsx', 'Excel (XLSX
 
 EPUB_SUFFIXES = frozenset({'.epub'})
 EPUB_CONVERT, EPUB_INFO, EPUB_COVER, EPUB_META = 'Epub Convert', 'Epub Info', 'Epub Cover', 'Epub Metadata'
+
+SLIDE_SUFFIXES = frozenset({'.pptx', '.odp'})
+SLIDE_CONVERT, SLIDE_IMAGES, SLIDE_INFO, SLIDE_CLEAN, SLIDE_CREATE = 'Slide Text', 'Slide Images', 'Slide Info', 'Slide Clean', 'Slide Create'
+SLIDE_CREATE_INPUTS = frozenset({'.pdf', '.png', '.jpg', '.jpeg', '.webp', '.bmp', '.tif', '.tiff', '.gif'})
+DOC_FAITHFUL, SLIDE_FAITHFUL, SHEET_FAITHFUL = 'Document Faithful PDF', 'Slide Faithful PDF', 'Sheet Faithful PDF'
+
+
+def _faithful(category, target, accepts):
+    return FormTool(category, target, 'PDF fiel', 'PDF com o layout original', 'Converter em PDF mantendo o layout (precisa do LibreOffice)', 'Gerar PDF', 'lock',
+                    'Usa o LibreOffice instalado no computador. Arquivos que buscam conteúdo externo são recusados.', module='office', accepts=frozenset(accepts))
+
 
 TOOLS: tuple[FormTool, ...] = (
     FormTool('subtitles', SUB_CONVERT, 'Converter', 'Converter legenda', 'Converter para SRT, WebVTT ou texto puro', 'Converter legenda', 'text',
@@ -144,12 +156,30 @@ TOOLS: tuple[FormTool, ...] = (
     FormTool('epub', EPUB_META, 'Metadados', 'Editar título e autor', 'Corrigir título e autor numa cópia do livro', 'Salvar cópia', 'metadata',
              'Campo em branco mantém o valor atual.',
              (Field('epub_title', 'Título', 'text', ''), Field('epub_author', 'Autor', 'text', '')), module='epub'),
+    FormTool('slides', SLIDE_CONVERT, 'Converter', 'Texto da apresentação', 'Texto e notas em PDF, DOCX, Markdown ou texto', 'Extrair texto', 'text',
+             'Leva o texto de cada slide, sem a aparência.',
+             (_choice('slide_format', 'Formato de saída', ('txt', 'Texto puro'), ('docx', 'Word (DOCX)'), ('md', 'Markdown'), ('pdf', 'PDF')),
+              _choice('slide_notes', 'Notas do apresentador', ('yes', 'Incluir'), ('no', 'Deixar fora'))), module='slides'),
+    FormTool('slides', SLIDE_CREATE, 'Criar PPTX', 'Criar apresentação', 'Imagens ou páginas de PDF viram slides', 'Criar PPTX', 'collage',
+             'Aceita imagens e PDF. Cada imagem ou página vira um slide, na ordem escolhida.',
+             (_choice('slide_size', 'Formato do slide', ('16:9', 'Largo (16:9)'), ('4:3', 'Padrão (4:3)'), ('auto', 'Igual à primeira imagem')),
+              _choice('slide_fit', 'Encaixe', ('fit', 'Inteira'), ('fill', 'Preencher e recortar'))),
+             combine=True, module='slides', accepts=SLIDE_CREATE_INPUTS),
+    FormTool('slides', SLIDE_IMAGES, 'Imagens', 'Extrair imagens da apresentação', 'Salvar as imagens em uma pasta', 'Extrair imagens', 'image',
+             'Copia as imagens incorporadas, sem recomprimir.', module='slides', folder_output=True),
+    FormTool('slides', SLIDE_INFO, 'Informações', 'Informações da apresentação', 'Relatório com slides, notas e autor', 'Gerar relatório', 'eye',
+             'Conta slides, notas, ocultos e imagens.', module='slides'),
+    FormTool('slides', SLIDE_CLEAN, 'Limpar', 'Cópia sem metadados', 'Remover autor, título e datas', 'Criar cópia limpa', 'metadata',
+             'Remove os metadados e os nomes dos autores de comentários. O conteúdo continua.', module='slides'),
+    _faithful('documents', DOC_FAITHFUL, ('.docx', '.odt')),
+    _faithful('slides', SLIDE_FAITHFUL, ('.pptx', '.odp')),
+    _faithful('spreadsheets', SHEET_FAITHFUL, ('.xlsx', '.ods')),
 )
 
 BY_TARGET = {tool.target: tool for tool in TOOLS}
 TARGETS = tuple(BY_TARGET)
-CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES, 'epub': EPUB_SUFFIXES}
-CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB'}
+CATEGORY_SUFFIXES = {'subtitles': SUBTITLE_SUFFIXES, 'archives': ARCHIVE_SUFFIXES, 'documents': DOCUMENT_SUFFIXES, 'spreadsheets': SPREADSHEET_SUFFIXES, 'epub': EPUB_SUFFIXES, 'slides': SLIDE_SUFFIXES}
+CATEGORY_NAMES = {'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'spreadsheets': 'Planilhas', 'epub': 'EPUB', 'slides': 'Slides'}
 
 
 def category_tools(category: str) -> list[FormTool]:
