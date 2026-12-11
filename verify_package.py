@@ -45,6 +45,7 @@ required = [
     'ArquivoLocal/source/Desktop/audionorm.py',
     'ArquivoLocal/source/Desktop/audiocompress.py',
     'ArquivoLocal/source/Desktop/audioviz.py',
+    'ArquivoLocal/source/Desktop/oggfix.py',
     'ArquivoLocal/source/Desktop/formtools.py',
     'ArquivoLocal/source/Desktop/form_options.py',
     'ArquivoLocal/source/Desktop/subtitles.py',

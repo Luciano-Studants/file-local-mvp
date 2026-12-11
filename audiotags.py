@@ -12,6 +12,7 @@ from pathlib import Path
 
 import audioconvert
 import mediatools
+import oggfix
 from mediatools import MediaError
 
 TAG_KEYS = mediatools.TAG_KEYS
@@ -179,6 +180,8 @@ def apply(source: Path, stage: Path, job: dict) -> dict:
     audioconvert._run(exe, build_args(str(source.resolve()), str(stage.resolve()), kind, mode, cover, edits))
     if not stage.is_file() or stage.is_symlink() or stage.stat().st_size == 0:
         raise MediaError('A operação não gerou nenhum arquivo.')
+    if kind == 'ogg':
+        oggfix.restore_end_trim(source, stage)
     try:
         _verify(info, mediatools.probe(stage), kind, mode, cover, edits)
     except MediaError:
