@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -26,6 +27,9 @@ TIMEOUT = 150
 
 class OfficeError(ValueError):
     pass
+
+
+PROFILE_PREFIX = 'arquivo-local-lo-'
 
 
 def find_soffice() -> str | None:
@@ -91,7 +95,17 @@ def _profile(folder: Path) -> None:
         + ''.join(items) + '</oor:items>\n', encoding='utf-8')
 
 
-def _drop_profile(profile: Path, wait: float = 20.0) -> None:
+def _sweep_old_profiles(max_age: float = 3600.0) -> None:
+    """Apaga perfis que ficaram presos em execuções anteriores (melhor esforço)."""
+    for old in Path(tempfile.gettempdir()).glob(PROFILE_PREFIX + '*'):
+        try:
+            if time.time() - old.stat().st_mtime > max_age:
+                shutil.rmtree(old, ignore_errors=True)
+        except OSError:
+            pass
+
+
+def _drop_profile(profile: Path, wait: float = 10.0) -> None:
     """No Windows o soffice.bin continua vivo por instantes depois que o iniciador sai e segura arquivos do perfil
     (WinError 145 na limpeza). Tenta apagar com pausas; se ainda travar, a limpeza final do job tenta de novo."""
     deadline = time.monotonic() + wait
@@ -115,7 +129,10 @@ def run(target: str, paths: list[Path], job: dict, work: Path) -> tuple[list[tup
     reason = external_reference(path)
     if reason:
         raise OfficeError(f'O arquivo tem {reason}. Por ser um app offline, ele não é aberto no LibreOffice.')
-    profile = work / 'perfil'
+    # O perfil fica FORA da pasta do job: se o Windows ainda segurar um arquivo dele, só sobra lixo no TEMP e a conversão não falha.
+    _sweep_old_profiles()
+    profile_root = Path(tempfile.mkdtemp(prefix=PROFILE_PREFIX))
+    profile = profile_root / 'perfil'
     _profile(profile)
     source = work / f'entrada{suffix}'
     shutil.copyfile(path, source)
@@ -129,7 +146,7 @@ def run(target: str, paths: list[Path], job: dict, work: Path) -> tuple[list[tup
     except OSError as error:
         raise OfficeError('Não foi possível executar o LibreOffice.') from error
     finally:
-        _drop_profile(profile)
+        _drop_profile(profile_root)
     result = work / 'entrada.pdf'
     if not result.is_file() or result.stat().st_size == 0:
         raise OfficeError('O LibreOffice não conseguiu converter este arquivo.')
