@@ -1,3 +1,11 @@
+# Arquivo Local 0.9.55-phase2-dev — Categoria Documentos
+
+## Novidades da 0.9.55
+- Categoria **Documentos**: converter TXT/MD/HTML/DOCX/ODT em PDF, DOCX, Markdown, HTML ou texto; unir; extrair imagens (DOCX/ODT); relatório de informações; cópia sem metadados; mudar codificação e fim de linha.
+- A conversão leva o **conteúdo**, não o layout; imagens não são levadas; o PDF usa fontes padrão (caracteres fora do Windows-1252 viram «?», com aviso).
+- Dependências novas: defusedxml, markdown-it-py, mdurl. DOCX e ODT são lidos e escritos pelo próprio app.
+- Verificado no Linux; Windows depende da CI do PR. A saída DOCX ainda não foi aberta no Microsoft Word.
+
 # Arquivo Local 0.9.54-phase2-dev — Categoria ZIP (arquivos compactados)
 
 ## Novidades da 0.9.54

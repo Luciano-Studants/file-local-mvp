@@ -1,6 +1,6 @@
 """Offline capability probes used to gate File Local UI actions."""
 from __future__ import annotations
-import importlib
+import importlib.util
 import os
 from pathlib import Path
 
@@ -27,6 +27,11 @@ def _audio_capability() -> Capability:
         return False, f'Áudio indisponível: {error}'
 
 
+def _documents():
+    missing = [name for name in ('defusedxml', 'markdown_it') if importlib.util.find_spec(name) is None]
+    return (False, 'Faltam pacotes: ' + ', '.join(missing)) if missing else (True, 'defusedxml e markdown-it disponíveis.')
+
+
 def probe_capabilities() -> dict[str, Capability]:
     """Probe installed modules and fixed Windows tools; performs no network or file conversion."""
     image_ok, image_reason = _modules_available(('PIL.Image',))
@@ -49,6 +54,7 @@ def probe_capabilities() -> dict[str, Capability]:
         'audio': (audio_ok, audio_reason),
         'subtitles': (True, 'Só a biblioteca padrão do Python.'),
         'archives': (True, 'Só a biblioteca padrão do Python.'),
+        'documents': _documents(),
         'desktop_selection': (shell_ok, shell_reason),
         'terminal': (terminal_ok, terminal_reason),
         'clipboard': (True, 'Clipboard Qt local disponível.'),
@@ -59,7 +65,7 @@ def probe_capabilities() -> dict[str, Capability]:
 
 def describe_capabilities(capabilities: dict[str, Capability]) -> str:
     labels = {
-        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'desktop_selection': 'Seleção do Explorer/Desktop',
+        'images': 'Imagens', 'pdf': 'PDF', 'audio': 'Áudio', 'subtitles': 'Legendas', 'archives': 'Compactados', 'documents': 'Documentos', 'desktop_selection': 'Seleção do Explorer/Desktop',
         'terminal': 'Terminal', 'clipboard': 'Clipboard', 'shelf': 'Prateleira', 'shift_f9': 'Shift+F9',
     }
     rows = []

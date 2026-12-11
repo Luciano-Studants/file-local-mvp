@@ -9,6 +9,7 @@ import re
 from pathlib import Path
 
 import formtools
+from textio import decode
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_CUES = 20_000
@@ -25,24 +26,6 @@ _TIME = r'(?:(\d{1,3}):)?(\d{1,2}):(\d{2})[,.](\d{1,3})'
 _ARROW = re.compile(rf'^\s*{_TIME}\s*-->\s*{_TIME}(?:\s.*)?$')
 _ASS_TIME = re.compile(r'^(\d{1,3}):(\d{2}):(\d{2})[.:](\d{1,3})$')
 _TAGS = re.compile(r'<[^<>]{0,100}>|\{[^{}]{0,200}\}')
-
-
-def decode(data: bytes) -> tuple[str, str | None]:
-    """(texto, aviso). BOM decide; sem BOM tenta UTF-8 e cai para Windows-1252 avisando."""
-    if data.startswith((b'\xff\xfe', b'\xfe\xff')):
-        encoding, note = 'utf-16', None
-    else:
-        encoding, note = 'utf-8-sig', None
-    try:
-        text = data.decode(encoding)
-    except UnicodeError:
-        if encoding == 'utf-16':
-            raise SubtitleError('O arquivo UTF-16 está corrompido.')
-        text = data.decode('cp1252', errors='replace')
-        note = 'A codificação não era UTF-8; foi lida como Windows-1252. Confira os acentos.'
-    if '\x00' in text:
-        raise SubtitleError('O arquivo não parece ser de texto.')
-    return text.replace('\r\n', '\n').replace('\r', '\n'), note
 
 
 def _ms(hours, minutes, seconds, fraction) -> int:
