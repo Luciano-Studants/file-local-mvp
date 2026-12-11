@@ -32,6 +32,10 @@ class ParseTests(unittest.TestCase):
         text = ' TSC aeval A->A x\n XYZ novo A->V y\n'
         self.assertEqual(mediatools.parse_filters(text), {'aeval', 'novo'})
 
+    def test_parse_filters_accepts_the_two_flag_format_of_new_builds(self):
+        text = '  T.. = Timeline support\n  ------\n TS aap AA->A x\n .. anull A->A y\n'
+        self.assertEqual(mediatools.parse_filters(text), {'aap', 'anull'})
+
     def test_parse_filters_reads_names_only(self):
         self.assertEqual(mediatools.parse_filters(LISTING), {'aformat', 'volume', 'showwaves', 'loudnorm', 'aeval', 'anullsrc'})
 
