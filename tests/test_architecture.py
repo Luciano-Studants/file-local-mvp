@@ -120,5 +120,12 @@ class LayerBoundaryTests(unittest.TestCase):
                 self.assertIn(path.name, allowed, f'{path.name} usa API exclusiva do Windows fora dos módulos de plataforma')
 
 
+class WindowsScriptTests(unittest.TestCase):
+    def test_program_files_x86_uses_braces(self):
+        # No PowerShell, "$env:ProgramFiles(x86)" vira "C:\\Program Files(x86)" e o Inno Setup não é achado.
+        root = Path(__file__).resolve().parents[1]
+        for script in root.glob('*/*.ps1'):
+            self.assertNotIn('$env:ProgramFiles(x86)', script.read_text(encoding='utf-8-sig', errors='replace'), script.name)
+
 if __name__ == '__main__':
     unittest.main()
