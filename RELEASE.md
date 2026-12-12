@@ -1,3 +1,8 @@
+# Arquivo Local 0.9.65-phase2-dev — Chave de atualização
+
+## Novidades da 0.9.65
+- A chave pública de assinatura das atualizações foi configurada (`updater.UPDATE_PUBLIC_KEY`): o app já pode verificar atualizações, desde que exista uma release publicada com `manifest.json` e `manifest.json.sig` assinados. A chave privada fica só no segredo `UPDATE_PRIVATE_KEY` do GitHub.
+
 # Arquivo Local 0.9.64-phase2-dev — LibreOffice dentro do pacote
 
 ## Novidades da 0.9.64
