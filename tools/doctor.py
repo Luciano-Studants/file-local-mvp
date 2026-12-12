@@ -93,7 +93,7 @@ def run():
     optional.append(('Dados de idioma do OCR (tessdata/)', {'eng', 'por'} <= set(langs), ', '.join(langs) or 'ausentes'))
     optional.append(ffmpeg_item())
     for label, command, hint in (
-        ('LibreOffice (documentos, opcional)', 'soffice', 'winget install TheDocumentFoundation.LibreOffice'),
+        ('LibreOffice (documentos, opcional)', 'soffice', 'winget install TheDocumentFoundation.LibreOffice  (ou tools\baixar_dependencias.ps1 -Somente libreoffice)'),
     ):
         version = tool_version(command, ('--version',))
         optional.append((label, bool(version), version or hint))

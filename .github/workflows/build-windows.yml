@@ -35,6 +35,8 @@ jobs:
           powershell -ExecutionPolicy Bypass -File tools\stage_tesseract.ps1
       - name: FFmpeg LGPL (BtbN) para dentro do pacote
         run: powershell -ExecutionPolicy Bypass -File tools\baixar_dependencias.ps1 -Somente ffmpeg
+      - name: LibreOffice (MPL-2.0, SHA-256 conferido) para dentro do pacote
+        run: powershell -ExecutionPolicy Bypass -File tools\baixar_dependencias.ps1 -Somente libreoffice
       - name: Roteiro de build (testes, qualidade, PyInstaller, verificação, instalador)
         run: powershell -ExecutionPolicy Bypass -File instalador\build_windows.ps1
       - name: Relatório de tamanho do pacote
@@ -65,4 +67,5 @@ jobs:
             dist/*.exe
             dist/relatorio-qualidade
             ffmpeg/ORIGEM.txt
+            libreoffice/ORIGEM.txt
           if-no-files-found: warn

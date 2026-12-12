@@ -23,7 +23,7 @@ Ferramentas de desenvolvimento (requirements-dev.txt): PyInstaller (empacotament
 | Tesseract (OCR) | CI instala (apt / choco); o build do Windows copia para `tesseract\` via `tools\stage_tesseract.ps1`; dados de idioma `eng` e `por` vêm em `tessdata\` | PDF › OCR; revisar licenças das DLLs copiadas (`tesseract\COPIADOS.txt`) |
 | Inno Setup 6 | CI instala por choco | Instalador do Windows |
 | FFmpeg/ffprobe | **Em uso (0.9.43)**: `mediatools.py` localiza, confere a licença do build e lê arquivos; `audioconvert.py` converte (item 3: MP3, M4A, FLAC, OGG, Opus, WAV, AIFF; precisa dos codificadores libmp3lame/aac/flac/libvorbis/libopus no build). CI instala (apt / choco, build GPL só para testes). O pacote só aceita build **LGPL** na pasta `ffmpeg\` | Áudio agora, Vídeo depois; HEVC/x265 depende de decisão jurídica |
-| LibreOffice | Opcional, ainda não usado | Documentos (fallback); `soffice` já está na lista de permitidos |
+| LibreOffice | **Embutido no pacote do Windows (0.9.64)**; em desenvolvimento usa o instalado (ou `libreoffice\` via `baixar_dependencias.ps1 -Somente libreoffice`) | «PDF fiel» e conversões de Office (Documentos, Planilhas, Slides) |
 
 ## Planejadas por categoria (ainda NÃO instaladas — instalar quando a categoria começar)
 

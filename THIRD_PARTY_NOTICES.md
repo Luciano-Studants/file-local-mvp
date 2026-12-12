@@ -24,4 +24,4 @@ A categoria Documentos (0.9.55) usa `defusedxml` 0.7.1 (PSF-2.0, leitura segura 
 
 A categoria Planilhas (0.9.56) usa `openpyxl` 3.1.5 (MIT) e `et-xmlfile` 2.0.0 (MIT; inclui código sob a licença PSF); textos em `licenses/`.
 
-A categoria Slides (0.9.58) usa `python-pptx` 1.0.2 (MIT), `lxml` 6.2.1 (BSD-3-Clause; embute libxml2 e libxslt, MIT), `XlsxWriter` 3.3.5 (BSD-2-Clause) e `typing_extensions` 4.16.0 (PSF-2.0); textos em `licenses/`. O «PDF fiel» chama o LibreOffice instalado pela pessoa, que **não** é distribuído.
+A categoria Slides (0.9.58) usa `python-pptx` 1.0.2 (MIT), `lxml` 6.2.1 (BSD-3-Clause; embute libxml2 e libxslt, MIT), `XlsxWriter` 3.3.5 (BSD-2-Clause) e `typing_extensions` 4.16.0 (PSF-2.0); textos em `licenses/`. A partir da 0.9.64 o pacote do Windows leva o **LibreOffice** (MPL-2.0, The Document Foundation; build oficial, SHA-256 conferido, sem alterações), usado pelo «PDF fiel» e pelas conversões de Office; os textos de licença ficam em `licenses/LibreOffice/` e o código-fonte em https://www.libreoffice.org/download/download-libreoffice/ . Ele vem com componentes de terceiros próprios, listados nos arquivos de licença que o acompanham.

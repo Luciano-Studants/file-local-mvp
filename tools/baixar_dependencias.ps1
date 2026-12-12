@@ -1,18 +1,21 @@
 ﻿<#
  Baixa os programas externos que o Arquivo Local usa e coloca nas pastas certas (nada disso vai para o Git).
- Uso:  powershell -ExecutionPolicy Bypass -File tools\baixar_dependencias.ps1 [-Somente ffmpeg|tesseract|todos] [-FFmpegUrl <zip>] [-FFmpegSha256 <hash>]
+ Uso:  powershell -ExecutionPolicy Bypass -File tools\baixar_dependencias.ps1 [-Somente ffmpeg|tesseract|libreoffice|todos] [-FFmpegUrl <zip>] [-FFmpegSha256 <hash>]
    ffmpeg    : baixa um build LGPL do FFmpeg (BtbN/FFmpeg-Builds, win64-lgpl) para a pasta «ffmpeg\», confere o SHA-256 e a licença.
+   libreoffice: baixa o LibreOffice (instalador MSI oficial da Document Foundation, 64 bits), confere o SHA-256 publicado, extrai SEM instalar (msiexec /a) para a pasta «libreoffice\» e registra a origem. ~350 MB de download; NÃO entra em «todos».
    tesseract : instala o Tesseract (winget, UB-Mannheim) se faltar e copia para «tesseract\» (tools\stage_tesseract.ps1). Os dados eng/por já estão em tessdata\.
  Para fixar a versão (recomendado para release): preencha tools\dependencias.json (url e sha256 do FFmpeg). Sem isso, usa o build mais recente e só confere o checksum publicado junto.
  O que for baixado é registrado em ffmpeg\ORIGEM.txt (url, SHA-256, data, versão).
 #>
-param([ValidateSet('todos','ffmpeg','tesseract')][string]$Somente = 'todos', [string]$FFmpegUrl = '', [string]$FFmpegSha256 = '', [switch]$AceitarSemChecksum)
+param([ValidateSet('todos','ffmpeg','tesseract','libreoffice')][string]$Somente = 'todos', [string]$FFmpegUrl = '', [string]$FFmpegSha256 = '', [switch]$AceitarSemChecksum)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $pin = Join-Path $PSScriptRoot 'dependencias.json'
 $cfg = if (Test-Path $pin) { Get-Content $pin -Raw | ConvertFrom-Json } else { $null }
 if (-not $FFmpegUrl -and $cfg -and $cfg.ffmpeg.url) { $FFmpegUrl = $cfg.ffmpeg.url }
 if (-not $FFmpegSha256 -and $cfg -and $cfg.ffmpeg.sha256) { $FFmpegSha256 = $cfg.ffmpeg.sha256 }
+$loPin = if ($cfg -and $cfg.libreoffice) { $cfg.libreoffice } else { $null }
+$loBase = 'https://download.documentfoundation.org/libreoffice/stable/'
 $latest = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/'
 function Get-Hash256($path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
 
@@ -61,6 +64,52 @@ function Install-FFmpeg {
     } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
+function Install-LibreOffice {
+    $dest = Join-Path $root 'libreoffice'
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) ('arquivo-local-lo-' + [guid]::NewGuid().ToString('N'))
+    New-Item -ItemType Directory $tmp | Out-Null
+    $ProgressPreference = 'SilentlyContinue'
+    try {
+        $version = if ($loPin -and $loPin.version) { $loPin.version } else { '' }
+        if (-not $version) {
+            $listing = (Invoke-WebRequest -Uri $loBase -UseBasicParsing).Content
+            $found = [regex]::Matches($listing, 'href="(\d+\.\d+\.\d+)/"') | ForEach-Object { [version]$_.Groups[1].Value } | Sort-Object -Descending | Select-Object -First 1
+            if (-not $found) { throw 'Não consegui descobrir a versão estável do LibreOffice. Fixe a versão em tools\dependencias.json.' }
+            $version = $found.ToString()
+        }
+        $name = "LibreOffice_${version}_Win_x86-64.msi"
+        $url = "$loBase$version/win/x86_64/$name"
+        $msi = Join-Path $tmp $name
+        Write-Host "Baixando $url ..."
+        Invoke-WebRequest -Uri $url -OutFile $msi -UseBasicParsing
+        $hash = Get-Hash256 $msi
+        if ($loPin -and $loPin.sha256) {
+            if ($hash -ne $loPin.sha256.ToLower()) { throw "SHA-256 diferente do fixado (esperado $($loPin.sha256), obtido $hash). Nada foi instalado." }
+            Write-Host 'SHA-256 confere com o valor fixado.'
+        } else {
+            $line = $null
+            try { $line = (Invoke-WebRequest -Uri ($url + '.sha256') -UseBasicParsing).Content.ToString().Trim() } catch { Write-Host "Não consegui ler o checksum publicado: $($_.Exception.Message)" }
+            if (-not $line) {
+                if (-not $AceitarSemChecksum) { throw "Sem checksum publicado para conferir. SHA-256 do arquivo baixado: $hash`nSe confiar na origem, rode de novo com -AceitarSemChecksum (ou fixe o valor em tools\dependencias.json)." }
+                Write-Host "AVISO: sem checksum publicado; seguindo por sua conta. SHA-256 $hash"
+            } elseif ($hash -ne ($line -split '\s+')[0].ToLower()) { throw 'SHA-256 não confere com o publicado. Nada foi instalado.' }
+            Write-Host "AVISO: versão não fixada ($version); SHA-256 $hash. Para release, copie-os para tools\dependencias.json."
+        }
+        # Extração administrativa: só desempacota os arquivos, sem instalar, sem administrador e sem mexer no registro.
+        $ext = Join-Path $tmp 'x'
+        $proc = Start-Process msiexec.exe -ArgumentList @('/a', "`"$msi`"", '/qn', "TARGETDIR=`"$ext`"") -Wait -PassThru
+        if ($proc.ExitCode -ne 0) { throw "msiexec /a terminou com código $($proc.ExitCode)." }
+        $exe = Get-ChildItem $ext -Recurse -Filter soffice.exe | Select-Object -First 1
+        if (-not $exe) { throw 'soffice.exe não está no MSI extraído.' }
+        $src = Split-Path -Parent (Split-Path -Parent $exe.FullName)
+        if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
+        Move-Item $src $dest
+        @("url: $url", "sha256: $hash", "versao: $version", "data: $(Get-Date -Format s)", 'licença: MPL-2.0 (código-fonte em https://www.libreoffice.org/download/download-libreoffice/)') | Set-Content (Join-Path $dest 'ORIGEM.txt') -Encoding UTF8
+        $mb = [math]::Round(((Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)
+        Write-Host "LibreOffice $version extraído em $dest ($mb MB)"
+    } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
 function Install-Tesseract {
     $exe = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
     if (-not (Test-Path $exe)) {
@@ -72,4 +121,5 @@ function Install-Tesseract {
 
 if ($Somente -in 'todos','ffmpeg') { Install-FFmpeg }
 if ($Somente -in 'todos','tesseract') { Install-Tesseract }
+if ($Somente -eq 'libreoffice') { Install-LibreOffice }
 Write-Host 'Pronto. Confira com:  python tools\doctor.py'

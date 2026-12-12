@@ -30,6 +30,10 @@ if (root / 'ffmpeg' / 'ffmpeg.exe').is_file() or (root / 'ffmpeg' / 'bin' / 'ffm
 else:
     has_ffmpeg = False
     print('AVISO: pasta «ffmpeg» ausente; o pacote sairá sem o FFmpeg (as ferramentas de áudio ficam indisponíveis).')
+# Documentos/Planilhas/Slides (0.9.64): o LibreOffice entra se a pasta «libreoffice» (program\soffice.exe) estiver ao lado deste script — vem de tools\baixar_dependencias.ps1.
+has_libreoffice = (root / 'libreoffice' / 'program' / 'soffice.exe').is_file()
+if not has_libreoffice:
+    print('AVISO: pasta «libreoffice» ausente; o pacote sairá sem ele («PDF fiel» e conversões de Office pedem o LibreOffice instalado na máquina).')
 subprocess.run([
     sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
     '--name', 'ArquivoLocal', '--collect-all', 'pypdf', '--collect-all', 'resvg_py', '--collect-all', 'pillow_heif', '--collect-all', 'pypdfium2', '--collect-all', 'pypdfium2_raw', '--collect-all', 'onnxruntime', '--collect-all', 'numpy',
@@ -45,10 +49,17 @@ if has_tesseract:
     shutil.copytree(root / 'tesseract', internal / 'tesseract', dirs_exist_ok=True)
 if has_ffmpeg:
     shutil.copytree(root / 'ffmpeg', internal / 'ffmpeg', dirs_exist_ok=True, ignore=shutil.ignore_patterns('ffplay.exe'))
+if has_libreoffice:
+    shutil.copytree(root / 'libreoffice', internal / 'libreoffice', dirs_exist_ok=True)     # office.bundled_soffice() procura aqui
 # Renderizador OpenGL por software do Qt (20 MB): o app usa só janelas comuns (QtWidgets), que não precisam dele.
 (internal / 'PySide6' / 'opengl32sw.dll').unlink(missing_ok=True)
 licenses = dest / 'licenses'
 licenses.mkdir(exist_ok=True)
+if has_libreoffice:       # MPL-2.0: textos de licença e a origem (url + SHA-256) acompanham o LibreOffice
+    (licenses / 'LibreOffice').mkdir(exist_ok=True)
+    for item in (root / 'libreoffice').iterdir():
+        if item.is_file() and (item.suffix.lower() in ('.txt', '.html', '.md') or item.name.upper().startswith(('LICENSE', 'COPYING', 'CREDITS', 'ORIGEM'))):
+            shutil.copyfile(item, licenses / 'LibreOffice' / item.name)
 shutil.copyfile(root / 'LICENSE', dest / 'LICENSE')
 shutil.copyfile(root / 'LICENSE', licenses / 'GPL-3.0.txt')
 shutil.copyfile(root / 'README.md', dest / 'LEIA-ME.md')
