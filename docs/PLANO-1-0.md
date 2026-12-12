@@ -20,3 +20,11 @@ Pedido do Luciano (11/12/2026): app para qualquer pessoa no Windows e no Linux, 
 4. Linux: AppImage (ou .deb + AppImage), integração com gerenciador de arquivos, adaptadores no lugar do `windows_bridge`.
 5. Renomear, versão 1.0.0, notas de lançamento, release com ZIP/Setup/AppImage + manifesto assinado.
 6. Rotina a cada 4 dias: CI agendada (`schedule` no GitHub Actions) com testes, `pip-audit`, checagem de licenças e do tamanho do pacote, abrindo issue se algo falhar. Isso é diferente do app consultar atualizações.
+
+## Auditoria de tamanho (build 48905757149, 0.9.60) — resultado
+- Instalado: **896 MB**; `Setup.exe` **260 MB**; ZIP portátil 365 MB. (Os «650 MB» do artefato do GitHub eram instalador + ZIP juntos.)
+- Maiores: FFmpeg 402 MB (3 executáveis estáticos de ~133 MB; o `ffplay` nem é usado), Tesseract 96 MB, Qt 74 MB, onnxruntime 48 MB, numpy 40 MB.
+- Desperdícios achados: `ffplay` (136 MB); DLLs do Tesseract duplicadas na raiz do pacote (~70 MB: o PyInstaller tratava a pasta como binários); `opengl32sw.dll` (20 MB); cópia de `models`/`tessdata` em `source\` (8 MB).
+- Correção aplicada (branch `auditoria-tamanho`): FFmpeg «shared» (DLLs compartilhadas) sem `ffplay`; Tesseract e FFmpeg copiados após o PyInstaller; sem `opengl32sw`. Meta: instalado ~450–500 MB, Setup.exe ~130–150 MB.
+- Ainda na lista: remoção de fundo (onnxruntime + numpy + modelo, ~100 MB) como componente opcional baixado pelo instalador; idiomas do OCR; `libx265` que vem dentro do `pillow-heif` (revisar licença GPL na revisão jurídica).
+- Reescrever bibliotecas próprias foi avaliado e descartado: ganho de 20–35 MB, risco alto (PDF, HEIC, criptografia, OOXML).
