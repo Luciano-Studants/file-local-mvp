@@ -9,7 +9,7 @@
     "sha256": "0e6918c273eabbdbbd800ee0dacbbf130a14c13c2e4cec861b06dd59e015bf94"
   },
   "libreoffice_linux": {
-    "version": "",
-    "sha256": ""
+    "version": "26.8.3",
+    "sha256": "e7cd3538e85818ff9dd9bb65386769fde927011242aace5a144989f4000dcabf"
   }
 }
