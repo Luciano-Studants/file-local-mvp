@@ -31,6 +31,33 @@ PETAL_TEXT = '#2a1a0e'
 FONT_STACK = '"Segoe UI Variable Text","Segoe UI","Noto Sans","DejaVu Sans",sans-serif'
 
 
+_ARROWS: dict[str, str] = {}
+
+
+def _arrow(color: str) -> str:
+    """PNG da seta do seletor (o QSS não desenha triângulo por borda); gerado uma vez na pasta temporária."""
+    if color not in _ARROWS:
+        import tempfile
+        from pathlib import Path
+        from PySide6.QtCore import Qt
+        from PySide6.QtGui import QColor, QImage, QPainter, QPainterPath, QPen
+        image = QImage(24, 16, QImage.Format.Format_ARGB32)
+        image.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(image)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        path = QPainterPath()
+        path.moveTo(6, 5); path.lineTo(12, 11); path.lineTo(18, 5)
+        painter.setPen(QPen(QColor(color), 2.2, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+        painter.drawPath(path)
+        painter.end()
+        folder = Path(tempfile.gettempdir()) / 'arquivo-local-ui'
+        folder.mkdir(exist_ok=True)
+        target = folder / f'seta-{color.lstrip("#")}.png'
+        image.save(str(target))
+        _ARROWS[color] = target.as_posix()
+    return _ARROWS[color]
+
+
 def panel_stylesheet() -> str:
     return f'''
     QWidget{{background:{BG};color:{TEXT};font-family:{FONT_STACK};font-size:13px}}
@@ -71,10 +98,19 @@ def panel_stylesheet() -> str:
     QPushButton#CategoryCard:hover,QPushButton#ToolCardButton:hover{{border-color:{ACCENT};color:{TEXT}}}
     QPushButton#CategoryCard{{font-size:14px;min-height:94px}}
     QPushButton#CategoryCard:disabled,QPushButton#ToolCardButton:disabled{{color:{DISABLED};background:{BG};border-color:{LINE}}}
-    QLineEdit,QSpinBox,QComboBox{{background:{CARD};border:1px solid {LINE_STRONG};border-radius:8px;padding:7px 8px;selection-background-color:{ACCENT}}}
-    QSpinBox::up-button,QSpinBox::down-button{{width:0;border:0}}
-    QLineEdit:focus,QSpinBox:focus,QComboBox:focus{{border-color:{ACCENT}}}
-    QLineEdit:disabled,QSpinBox:disabled,QComboBox:disabled{{color:{DISABLED};background:{BG}}}
+    QLineEdit,QSpinBox,QDoubleSpinBox,QComboBox{{background:{CARD};border:1px solid {LINE_STRONG};border-radius:8px;padding:7px 8px;selection-background-color:{ACCENT}}}
+    QSpinBox::up-button,QSpinBox::down-button,QDoubleSpinBox::up-button,QDoubleSpinBox::down-button{{width:0;border:0}}
+    QComboBox{{padding-right:30px;min-height:20px}}
+    QComboBox::drop-down{{subcontrol-origin:padding;subcontrol-position:center right;width:28px;border:0;background:transparent}}
+    QComboBox::down-arrow{{image:url({_arrow(MUTED)});width:12px;height:8px}}
+    QComboBox:hover{{border-color:{ACCENT}}}
+    QComboBox::down-arrow:on,QComboBox::down-arrow:hover{{image:url({_arrow(ACCENT)})}}
+    QComboBoxPrivateContainer{{background:transparent;border:0}}
+    QComboBox QAbstractItemView{{background:{CARD};border:1px solid {LINE_STRONG};border-radius:10px;padding:5px;outline:0;color:{TEXT}}}
+    QComboBox QAbstractItemView::item{{min-height:26px;padding:3px 10px;border-radius:7px}}
+    QComboBox QAbstractItemView::item:hover,QComboBox QAbstractItemView::item:selected{{background:{ACCENT_SOFT};color:{TEXT}}}
+    QLineEdit:focus,QSpinBox:focus,QDoubleSpinBox:focus,QComboBox:focus{{border-color:{ACCENT}}}
+    QLineEdit:disabled,QSpinBox:disabled,QDoubleSpinBox:disabled,QComboBox:disabled{{color:{DISABLED};background:{BG}}}
     QScrollArea{{border:0;background:transparent}}
     QScrollArea>QWidget>QWidget{{background:transparent}}
     QProgressBar{{border:0;background:{LINE};border-radius:3px;max-height:6px}}

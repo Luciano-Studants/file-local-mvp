@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import QComboBox, QFormLayout, QLineEdit, QSpinBox, QWidget
 
+from widgets import Combo, DurationInput
+
 
 class FormOptions(QWidget):
     def __init__(self, parent=None):
@@ -18,12 +20,14 @@ class FormOptions(QWidget):
         self.inputs = {}
         for field in tool.fields:
             if field.kind == 'choice':
-                widget = QComboBox()
+                widget = Combo()
                 for value, label in field.choices:
                     widget.addItem(label, value)
             elif field.kind == 'text':
                 widget = QLineEdit(field.default)
                 widget.setMaxLength(200)
+            elif field.suffix == ' s' and field.maximum >= 600:
+                widget = DurationInput(field.default, field.minimum, field.maximum)
             else:
                 widget = QSpinBox()
                 widget.setRange(field.minimum, field.maximum)
@@ -37,5 +41,5 @@ class FormOptions(QWidget):
         def value(widget):
             if isinstance(widget, QComboBox):
                 return widget.currentData()
-            return widget.text() if isinstance(widget, QLineEdit) else widget.value()
+            return widget.text() if isinstance(widget, QLineEdit) else widget.value()   # DurationInput e QSpinBox: inteiro
         return {key: value(widget) for key, widget in self.inputs.items()}

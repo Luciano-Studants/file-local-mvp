@@ -1,3 +1,10 @@
+# Arquivo Local 0.9.61-phase2-dev — Ajustes visuais
+
+## Novidades da 0.9.61
+- **Seletores** (listas de escolha) no padrão do sistema: seta própria, campo arredondado, borda laranja ao passar o mouse e lista aberta sem a moldura e a sombra do Windows.
+- **Tempo em segundos ou minutos:** Início, Fim, Duração e Instante do vídeo ganham a escolha da unidade; o app continua trabalhando em segundos por dentro.
+- **Roda sem bordas:** some a sombra retangular nativa do Windows em volta da roda e o anel pontilhado de foco.
+
 # Arquivo Local 0.9.60-phase2-dev — Mover arquivos
 
 ## Novidades da 0.9.60

@@ -74,3 +74,4 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 - Antes de uma versão (tag `v*`): camada 3 completa + «Build Windows».
 
 - Mover (0.9.60): mover um arquivo para outra pasta e para outro disco/pendrive; recusar na confirmação e conferir que nada saiu; mover para uma pasta que já tem o mesmo nome (deve virar `-2`).
+- Seletores (0.9.61): abrir qualquer lista de escolha (ex.: «O que fazer» no Vídeo) e conferir que a lista aberta é um cartão arredondado, **sem** retângulo de sombra do Windows em volta; abrir a roda e conferir o mesmo.

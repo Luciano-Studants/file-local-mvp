@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from PySide6.QtCore import QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QLinearGradient, QPainter, QPen, QPixmap
-from PySide6.QtWidgets import QButtonGroup, QGridLayout, QHBoxLayout, QLabel, QPushButton, QSlider, QWidget
+from PySide6.QtWidgets import (QButtonGroup, QComboBox, QDoubleSpinBox, QGridLayout, QHBoxLayout, QLabel, QListView, QPushButton,
+                               QSlider, QWidget)
 
 
 class ChipGroup(QWidget):
@@ -177,3 +178,73 @@ def swatch_pixmap(kind: str, colors: tuple[str, ...], size: int = 26, plus: bool
         painter.drawLine(size // 2 - 5, size // 2, size // 2 + 5, size // 2)
     painter.end()
     return pixmap
+
+class Combo(QComboBox):
+    """Seletor no padrão do sistema: a lista aberta não leva a moldura e a sombra retangulares do Windows."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setView(QListView(self))
+        self._style_popup()
+
+    def popup_container(self) -> QWidget:
+        """A janela da lista aberta (no Windows `view().window()` nem sempre é ela; o contêiner é o pai da lista)."""
+        view = self.view()
+        return view.parentWidget() or view.window()
+
+    def _style_popup(self) -> None:
+        popup = self.popup_container()
+        popup.setWindowFlag(Qt.WindowType.NoDropShadowWindowHint, True)
+        popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+
+    def showPopup(self) -> None:
+        self._style_popup()          # reaplica: o Qt pode recriar a janela da lista entre aberturas
+        super().showPopup()
+
+
+class DurationInput(QWidget):
+    """Tempo em segundos ou minutos: a pessoa escolhe a unidade; `value()` sempre devolve segundos inteiros."""
+    valueChanged = Signal(int)
+
+    def __init__(self, default: int = 0, minimum: int = 0, maximum: int = 86_400, parent=None):
+        super().__init__(parent)
+        self._minimum, self._maximum = minimum, maximum
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(8)
+        self.spin = QDoubleSpinBox()
+        self.unit = Combo()
+        self.unit.addItem('segundos', 1)
+        self.unit.addItem('minutos', 60)
+        self.unit.setMinimumWidth(110)
+        row.addWidget(self.spin, 1)
+        row.addWidget(self.unit)
+        self._factor = 1
+        self._apply_unit(1)
+        self.setValue(default)
+        self.unit.currentIndexChanged.connect(self._unit_changed)
+        self.spin.valueChanged.connect(lambda _value: self.valueChanged.emit(self.value()))
+
+    def _apply_unit(self, factor: int) -> None:
+        self._factor = factor
+        self.spin.blockSignals(True)
+        self.spin.setDecimals(0 if factor == 1 else 2)
+        self.spin.setRange(self._minimum / factor, self._maximum / factor)
+        self.spin.blockSignals(False)
+
+    def _unit_changed(self, _index: int) -> None:
+        seconds = self.value()
+        self._apply_unit(int(self.unit.currentData()))
+        self.setValue(seconds)
+
+    def value(self) -> int:
+        return int(round(self.spin.value() * self._factor))
+
+    def setValue(self, seconds: int) -> None:
+        self.spin.setValue(max(self._minimum, min(self._maximum, int(seconds))) / self._factor)
+
+    def setAccessibleName(self, name: str) -> None:
+        super().setAccessibleName(name)
+        self.spin.setAccessibleName(name)
+        self.unit.setAccessibleName(f'{name}: unidade')
+

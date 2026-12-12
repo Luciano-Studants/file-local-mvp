@@ -504,10 +504,6 @@ class RadialWheel(QWidget):
         painter.setPen(QColor(theme.PETAL_TEXT))
         shown = QFontMetrics(center_font).elidedText(self.center_text(), Qt.TextElideMode.ElideMiddle, int(pill_width - 18))
         painter.drawText(pill, int(Qt.AlignmentFlag.AlignCenter), shown)
-        if self.hasFocus() and self._keyboard_focus and self.hover_index < 0:
-            painter.setBrush(Qt.BrushStyle.NoBrush)
-            painter.setPen(QPen(QColor(theme.ACCENT), 2, Qt.PenStyle.DotLine))
-            painter.drawEllipse(center, radius + 13, radius + 13)
 
 
 class RadialMenu(QWidget):
@@ -516,7 +512,8 @@ class RadialMenu(QWidget):
 
     def __init__(self, filename: str, actions: list[RadialAction], callback: Callable[[RadialAction], None],
                  context: str = '', on_drop: Callable[[list[str], RadialAction], None] | None = None):
-        super().__init__(None, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint)
+        super().__init__(None, Qt.WindowType.Popup | Qt.WindowType.FramelessWindowHint | Qt.WindowType.WindowStaysOnTopHint
+                         | Qt.WindowType.NoDropShadowWindowHint)
         self.setObjectName('RadialMenu')
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
