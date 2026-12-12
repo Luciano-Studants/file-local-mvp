@@ -28,9 +28,9 @@ printf 'origem: apt (%s)\ndata: %s\n' "$(dpkg -s tesseract-ocr 2>/dev/null | awk
 # Licenças: o texto «copyright» de cada pacote do apt de onde veio o programa ou uma biblioteca copiada (obrigação de quem redistribui).
 mkdir -p tesseract/licenses
 for file in "$exe" tesseract/lib/*.so*; do
-  src="$file"; [ "$file" = "$exe" ] || src="$(find /usr/lib /lib -name "$(basename "$file")" 2>/dev/null | head -1)"
+  src="$file"; [ "$file" = "$exe" ] || src="$(find /usr/lib /lib -name "$(basename "$file")" 2>/dev/null | head -1 || true)"
   [ -n "$src" ] || continue
-  pkg="$(dpkg -S "$src" 2>/dev/null | head -1 | cut -d: -f1)"
+  pkg="$(dpkg -S "$(readlink -f "$src")" 2>/dev/null | head -1 | cut -d: -f1 || true)"
   [ -n "$pkg" ] || continue
   [ -f "tesseract/licenses/$pkg.copyright" ] || cp -L "/usr/share/doc/$pkg/copyright" "tesseract/licenses/$pkg.copyright" 2>/dev/null || true
 done
