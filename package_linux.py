@@ -78,7 +78,7 @@ if appdir.exists():
     shutil.rmtree(appdir)
 shutil.copytree(dest, appdir / 'usr' / 'lib' / 'arquivo-local', symlinks=True)
 run = appdir / 'AppRun'
-run.write_text('#!/bin/sh\nHERE="$(dirname "$(readlink -f "$0")")"\nexec "$HERE/usr/lib/arquivo-local/ArquivoLocal" "$@"\n', encoding='utf-8')
+run.write_text('#!/bin/sh\n# Só comandos internos do shell (nada de readlink/dirname): funciona até com o PATH vazio.\nHERE="${APPDIR:-${0%/*}}"\nexec "$HERE/usr/lib/arquivo-local/ArquivoLocal" "$@"\n', encoding='utf-8')
 run.chmod(0o755)
 (appdir / 'arquivo-local.desktop').write_text(
     '[Desktop Entry]\nType=Application\nName=Arquivo Local\nName[pt_BR]=Arquivo Local\nComment=Conversor e ferramentas de arquivos, offline\n'

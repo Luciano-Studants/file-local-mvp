@@ -46,6 +46,12 @@ class AppImageKitTests(unittest.TestCase):
         self.assertIn('smoke_package_linux.py dist/Arquivo-Local-', flow)
         self.assertNotIn('secrets.', flow)
 
+    def test_apprun_uses_only_shell_builtins(self):
+        line = next(l for l in self.linux.splitlines() if 'run.write_text(' in l)
+        script = line.split('\\n', 2)[2]          # depois da linha do «#!» e do comentário
+        for command in ('readlink', 'dirname', 'basename', 'realpath'):
+            self.assertNotIn(command, script)
+
     def test_ignored_external_folders(self):
         ignored = (ROOT / '.gitignore').read_text('utf-8').split()
         for folder in ('/ffmpeg/', '/libreoffice/', '/tesseract/'):
