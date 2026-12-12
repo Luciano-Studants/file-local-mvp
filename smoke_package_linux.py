@@ -46,4 +46,25 @@ with tempfile.TemporaryDirectory() as folder:
         data = worker({'paths': [str(wav)], 'target': 'Convert Audio', 'output': folder}, {'PATH': ''})
         assert Path(data['outputs'][0]).stat().st_size > 0
         print('PASS: FFmpeg embutido converteu WAV para MP3')
+# Programas embutidos (só dá para olhar por dentro na pasta, não no AppImage fechado): rodam sem nada do sistema.
+inside = Path(executable).parent / '_internal'
+tesseract = inside / 'tesseract' / 'tesseract'
+if tesseract.is_file():
+    result = subprocess.run([str(tesseract), '--list-langs', '--tessdata-dir', str(inside / 'tessdata')], capture_output=True, text=True, timeout=60, env={'PATH': ''})
+    assert result.returncode == 0 and 'eng' in result.stdout, result.stderr or result.stdout
+    print('PASS: Tesseract embutido rodou com o PATH vazio e achou os idiomas')
+soffice = inside / 'libreoffice' / 'program' / 'soffice'
+if soffice.is_file():
+    import openpyxl
+    with tempfile.TemporaryDirectory() as folder:
+        (Path(folder) / 'texto.txt').write_text('Olá, Arquivo Local.\n', encoding='utf-8')
+        book = openpyxl.Workbook()
+        book.active['A1'] = 'Arquivo Local'
+        book.save(Path(folder) / 'planilha.xlsx')
+        for source, expected in (('texto.txt', 'texto.pdf'), ('planilha.xlsx', 'planilha.pdf')):
+            result = subprocess.run([str(soffice), '--headless', '--norestore', '--nolockcheck', '--nodefault', f'-env:UserInstallation={(Path(folder) / "perfil").as_uri()}',
+                                     '--convert-to', 'pdf', '--outdir', folder, str(Path(folder) / source)], capture_output=True, text=True, timeout=300)
+            pdf = Path(folder) / expected
+            assert pdf.is_file() and pdf.read_bytes()[:4] == b'%PDF', result.stderr or result.stdout
+    print('PASS: LibreOffice embutido converteu texto e planilha em PDF')
 print('PASS: smoke do pacote Linux')

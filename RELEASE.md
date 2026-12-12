@@ -1,3 +1,10 @@
+# Arquivo Local 0.9.67-phase2-dev — AppImage do Linux (parte 2)
+
+## Novidades da 0.9.67
+- O AppImage passa a levar o **Tesseract** (OCR) com as bibliotecas dele (`tools/preparar_tesseract_linux.sh`, RPATH relativo, confere que nada fica «not found» nem vem de fora do pacote) e o **LibreOffice** (`tools/baixar_libreoffice_linux.sh`: pacotes .deb oficiais, SHA-256 conferido, extraídos sem instalar, só Writer/Calc/Impress/Draw e idiomas en-US/pt-BR).
+- O teste de fumaça do pacote Linux roda o Tesseract embutido com o PATH vazio e converte texto e planilha em PDF com o LibreOffice embutido.
+- Limite conhecido: o LibreOffice e o Qt ainda usam bibliotecas gráficas comuns do sistema (X11/fontconfig/cups); numa instalação mínima podem faltar.
+
 # Arquivo Local 0.9.66-phase2-dev — AppImage do Linux (parte 1)
 
 ## Novidades da 0.9.66

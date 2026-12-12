@@ -52,6 +52,19 @@ class AppImageKitTests(unittest.TestCase):
         for command in ('readlink', 'dirname', 'basename', 'realpath'):
             self.assertNotIn(command, script)
 
+    def test_bundled_program_scripts_check_what_they_download_or_copy(self):
+        tesseract = (ROOT / 'tools' / 'preparar_tesseract_linux.sh').read_text('utf-8')
+        office = (ROOT / 'tools' / 'baixar_libreoffice_linux.sh').read_text('utf-8')
+        for script in (tesseract, office):
+            self.assertIn('set -euo pipefail', script)
+        self.assertIn("patchelf --set-rpath '$ORIGIN/lib'", tesseract)
+        self.assertIn('not found', tesseract)
+        self.assertIn('sha256sum', office)
+        self.assertIn('SHA-256 não confere', office)
+        flow = (ROOT / '.github' / 'workflows' / 'build-linux.yml').read_text('utf-8')
+        self.assertIn('preparar_tesseract_linux.sh', flow)
+        self.assertIn('baixar_libreoffice_linux.sh', flow)
+
     def test_ignored_external_folders(self):
         ignored = (ROOT / '.gitignore').read_text('utf-8').split()
         for folder in ('/ffmpeg/', '/libreoffice/', '/tesseract/'):
