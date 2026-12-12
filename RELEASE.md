@@ -4,6 +4,7 @@
 - O pacote do Windows (ZIP e Setup.exe) passa a levar o **LibreOffice** (MPL-2.0): «PDF fiel» e as conversões de Office funcionam sem a pessoa instalar nada. O app procura primeiro o LibreOffice embutido (`office.bundled_soffice`) e só depois o instalado na máquina.
 - `tools\baixar_dependencias.ps1 -Somente libreoffice` baixa o MSI oficial, confere o SHA-256 publicado (ou o fixado em `tools\dependencias.json`), extrai sem instalar e registra a origem em `libreoffice\ORIGEM.txt`.
 - O teste de fumaça do pacote converte um texto em PDF com o `soffice` embutido.
+- O LibreOffice é podado no build (dicionários, traduções e temas de ícones de outros idiomas, ajuda, galeria; ficam en-US e pt-BR). Sem poda ele passava de 1,5 GB extraído.
 - O pacote fica maior (o relatório de tamanho do build mostra quanto).
 
 # Arquivo Local 0.9.63-phase2-dev — Correção da abertura

@@ -64,6 +64,23 @@ function Install-FFmpeg {
     } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
+# Poda o que o app não usa (ele só converte por linha de comando, sem janela): dicionários e traduções de outros idiomas,
+# temas de ícones extras, ajuda e galeria. Mantém en-US e pt-BR. O MSI extraído (cópia) também sai. O smoke do pacote confere que ainda converte.
+function Remove-LibreOfficeExtras($dest) {
+    $keep = @('en-US', 'pt-BR', 'pt')
+    $before = (Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum
+    Get-ChildItem $dest -Filter *.msi -File | Remove-Item -Force
+    foreach ($sub in 'help', 'share\gallery') { $d = Join-Path $dest $sub; if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+    Get-ChildItem (Join-Path $dest 'share\extensions') -Directory -Filter 'dict-*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
+    $localeName = '^[a-z]{2,3}(-[A-Za-z0-9]+)?$'
+    Get-ChildItem (Join-Path $dest 'program\resource') -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match $localeName -and $keep -notcontains $_.Name } | Remove-Item -Recurse -Force
+    Get-ChildItem (Join-Path $dest 'share\registry\res') -File -Filter '*.xcd' -ErrorAction SilentlyContinue | Where-Object { $_.BaseName -match '_([a-z]{2,3}(-[A-Za-z0-9]+)?)$' -and $keep -notcontains $Matches[1] } | Remove-Item -Force
+    $themes = Get-ChildItem (Join-Path $dest 'share\config') -File -Filter 'images_*.zip' -ErrorAction SilentlyContinue
+    if ($themes | Where-Object { $_.Name -like 'images_colibre*' }) { $themes | Where-Object { $_.Name -notlike 'images_colibre*' } | Remove-Item -Force }
+    $after = (Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum
+    Write-Host ('Poda do LibreOffice: {0:N0} MB -> {1:N0} MB' -f ($before / 1MB), ($after / 1MB))
+}
+
 function Install-LibreOffice {
     $dest = Join-Path $root 'libreoffice'
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('arquivo-local-lo-' + [guid]::NewGuid().ToString('N'))
@@ -104,9 +121,18 @@ function Install-LibreOffice {
         $src = Split-Path -Parent (Split-Path -Parent $exe.FullName)
         if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
         Move-Item $src $dest
+        Remove-LibreOfficeExtras $dest
         @("url: $url", "sha256: $hash", "versao: $version", "data: $(Get-Date -Format s)", 'licença: MPL-2.0 (código-fonte em https://www.libreoffice.org/download/download-libreoffice/)') | Set-Content (Join-Path $dest 'ORIGEM.txt') -Encoding UTF8
         $mb = [math]::Round(((Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)
         Write-Host "LibreOffice $version extraído em $dest ($mb MB)"
+        Write-Host '-- LibreOffice: pastas por tamanho --'
+        foreach ($nivel in @($dest, (Join-Path $dest 'program'), (Join-Path $dest 'share'))) {
+            if (-not (Test-Path $nivel)) { continue }
+            Write-Host "[$($nivel.Substring($dest.Length))]"
+            Get-ChildItem $nivel -Directory | ForEach-Object { [pscustomobject]@{ B = (Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum; N = $_.Name } } | Sort-Object B -Descending | Select-Object -First 25 | ForEach-Object { '{0,8:N1} MB  {1}' -f ($_.B / 1MB), $_.N }
+        }
+        Write-Host '-- LibreOffice: 30 maiores arquivos --'
+        Get-ChildItem $dest -Recurse -File | Sort-Object Length -Descending | Select-Object -First 30 | ForEach-Object { '{0,8:N1} MB  {1}' -f ($_.Length / 1MB), $_.FullName.Substring($dest.Length) }
     } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
