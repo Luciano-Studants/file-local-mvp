@@ -1,3 +1,8 @@
+# Arquivo Local 0.9.63-phase2-dev — Correção da abertura
+
+## Novidades da 0.9.63
+- Corrige o app que não abria na 0.9.62 (erro `TypeError` ao criar o menu de atualização na bandeja). Ganhou um teste que monta a bandeja de verdade.
+
 # Arquivo Local 0.9.62-phase2-dev — Atualização pelo próprio app
 
 ## Novidades da 0.9.62
