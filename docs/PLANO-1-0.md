@@ -14,7 +14,7 @@ Pedido do Luciano (11/12/2026): app para qualquer pessoa no Windows e no Linux, 
 - Teste manual do instalador num Windows limpo; Linux nunca foi testado em máquina real fora da CI.
 
 ## Trabalho técnico, em ordem
-1. Fechar pendências abertas: PRs #11–#35 mesclados; FFmpeg em versão fixa (URL + SHA-256 em `tools/dependencias.json`); teste do instalador.
+1. Fechar pendências abertas: PRs #11–#35 mesclados; FFmpeg em versão fixa (URL + SHA-256 em `tools/dependencias.json`) — **LibreOffice fixado (0.9.69); FFmpeg pendente de decisão: o BtbN não mantém builds datados por muito tempo, então a opção segura é guardar o build usado como arquivo da própria release (também atende à oferta de código-fonte da LGPL)**; teste do instalador.
 2. Auditoria completa: `pip-audit`, licenças, cobertura de testes, tamanho do pacote (hoje ~650 MB no instalador: remover o que não usa, comprimir modelos, `--exclude-module`), tempo de inicialização.
 3. `updater.py` (sem Qt, testável) + tela de atualização + opção de desligar + testes com servidor local falso.
 4. Linux: AppImage (ou .deb + AppImage), integração com gerenciador de arquivos, adaptadores no lugar do `windows_bridge`. **Estado (0.9.66):** parte 1 feita (AppImage com app + FFmpeg LGPL, build manual); parte 2 (0.9.67): Tesseract e LibreOffice embutidos; faltam integração com o gerenciador de arquivos, adaptadores do `windows_bridge` e teste em Linux real.

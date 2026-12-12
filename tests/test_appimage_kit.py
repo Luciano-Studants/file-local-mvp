@@ -65,6 +65,15 @@ class AppImageKitTests(unittest.TestCase):
         self.assertIn('preparar_tesseract_linux.sh', flow)
         self.assertIn('baixar_libreoffice_linux.sh', flow)
 
+    def test_pins_file_is_valid_and_pins_are_well_formed(self):
+        import json
+        pins = json.loads((ROOT / 'tools' / 'dependencias.json').read_text('utf-8'))
+        for name in ('ffmpeg', 'libreoffice', 'libreoffice_linux'):
+            self.assertIn(name, pins)
+            digest = pins[name].get('sha256', '')
+            self.assertTrue(digest == '' or re.fullmatch(r'[0-9a-f]{64}', digest), name)
+        self.assertRegex(pins['libreoffice']['version'], r'^\d+\.\d+\.\d+$')
+
     def test_ignored_external_folders(self):
         ignored = (ROOT / '.gitignore').read_text('utf-8').split()
         for folder in ('/ffmpeg/', '/libreoffice/', '/tesseract/'):

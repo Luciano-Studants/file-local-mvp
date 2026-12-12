@@ -5,7 +5,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 base='https://download.documentfoundation.org/libreoffice/stable/'
-version="${LO_VERSION:-}"
+pin() { python3 -c "import json,sys; d=json.load(open('tools/dependencias.json')).get('libreoffice_linux') or {}; print(d.get(sys.argv[1], ''))" "$1" 2>/dev/null || true; }
+version="${LO_VERSION:-$(pin version)}"
 if [ -z "$version" ]; then
   version="$(curl -fsSL "$base" | grep -oE 'href="[0-9]+\.[0-9]+\.[0-9]+/"' | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | sort -V | tail -1)"
 fi
@@ -14,11 +15,16 @@ name="LibreOffice_${version}_Linux_x86-64_deb.tar.gz"
 url="${base}${version}/deb/x86_64/${name}"
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
 echo "Baixando $url ..."
-curl -fsSL -o "$tmp/$name" "$url"
+if ! curl -fsSL -o "$tmp/$name" "$url"; then      # versões antigas saem de «stable» e vão para o arquivo da Document Foundation
+  url="https://downloadarchive.documentfoundation.org/libreoffice/old/${version}/deb/x86_64/${name}"
+  echo "Não achei em «stable»; tentando $url ..."
+  curl -fsSL -o "$tmp/$name" "$url"
+fi
 actual="$(sha256sum "$tmp/$name" | awk '{print $1}')"
-expected="${LO_SHA256:-}"
+expected="${LO_SHA256:-$(pin sha256)}"
 if [ -z "$expected" ]; then expected="$(curl -fsSL "$url.sha256" | awk '{print $1}' | head -1 | tr 'A-F' 'a-f')"; fi
 [ -n "$expected" ] || { echo "Sem checksum publicado. SHA-256 do arquivo baixado: $actual" >&2; exit 1; }
+echo "LibreOffice $version: SHA-256 $actual (para fixar, copie para tools/dependencias.json em libreoffice_linux)"
 [ "$expected" = "$actual" ] || { echo "SHA-256 não confere (esperado $expected, obtido $actual). Nada foi instalado." >&2; exit 1; }
 mkdir "$tmp/t" "$tmp/x"; tar -xzf "$tmp/$name" -C "$tmp/t"
 # Só os pacotes que o app usa (lista de permissões): núcleo, Writer, Calc, Impress, Draw, filtros, imagens, fontes, URE e os idiomas en-US/pt-BR.
