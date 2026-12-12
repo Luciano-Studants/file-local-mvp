@@ -7,7 +7,7 @@ from pathlib import Path
 from PySide6.QtCore import QDir, QRectF, QSize, Qt, QTimer, QUrl
 from PySide6.QtGui import QColor, QDesktopServices, QIcon, QImage, QPixmap, QTransform
 from PySide6.QtWidgets import (
-    QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
+    QApplication, QButtonGroup, QCheckBox, QColorDialog, QFileDialog, QFormLayout, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QMainWindow, QMessageBox,
     QPlainTextEdit, QPushButton, QProgressBar, QScrollArea, QDoubleSpinBox, QSpinBox, QStackedWidget,
     QVBoxLayout, QWidget,
@@ -27,7 +27,7 @@ from engine import BG_DEFAULT_MODEL, BG_TARGET, bg_options_from, VECTOR_INPUTS, 
 from engine import BACKDROPS, BACKDROP_RATIOS, COLLAGE_MAX, COLLAGE_MIN, OPERATIONS, VERSION, backdrop_layout, collage_layout, adjust_image, inspect_metadata, jpeg_bytes, open_image, source_file
 from icons import category_icon
 from radial_menu import RadialAction, RadialWheel, audio_tool_actions, image_tool_actions, pdf_tool_actions
-from widgets import ChipGroup, HistogramView, SliderRow, swatch_pixmap
+from widgets import ChipGroup, Combo, HistogramView, SliderRow, swatch_pixmap
 import pdfinfo
 import pdfform
 import pdfredact
@@ -300,7 +300,7 @@ class FeaturePanel(QMainWindow):
         for target, label, _description in TOOLS['pdf']:
             item = QListWidgetItem(label); item.setData(Qt.ItemDataRole.UserRole, target); self.pdf_list.addItem(item)
         self.image_list.hide(); self.pdf_list.hide()
-        self.operation = QComboBox(self)
+        self.operation = Combo(self)
         for target in OPERATIONS:
             self.operation.addItem(LABELS.get(target, target), target)
         self.operation.currentIndexChanged.connect(self._compat_operation_changed)
@@ -2126,7 +2126,7 @@ class FeaturePanel(QMainWindow):
         if kind == 'check':
             editor = QCheckBox(); editor.setChecked(value == 'on'); editor.toggled.connect(self._form_changed)
         elif kind in ('radio', 'choice'):
-            editor = QComboBox(); editor.addItem(''); editor.addItems(field['options'])
+            editor = Combo(); editor.addItem(''); editor.addItems(field['options'])
             index = editor.findText(value) if value else 0
             editor.setCurrentIndex(max(0, index)); editor.currentIndexChanged.connect(self._form_changed)
         else:
