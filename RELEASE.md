@@ -1,3 +1,9 @@
+# Arquivo Local 0.9.68-phase2-dev — Rotina de verificação
+
+## Novidades da 0.9.68
+- O CI agora também roda sozinho a cada ~4 dias (`schedule` em `.github/workflows/ci.yml`): testes nas duas plataformas, `pip-audit` e checagem de licenças. Se algo falhar, abre (ou atualiza) uma issue «Rotina de verificação falhou» com o link da execução. É a rotina do projeto, não tem relação com o app consultar atualizações.
+- Limites do GitHub: o agendamento usa o dia do mês (1, 5, 9…), então no fim de cada mês o intervalo encurta; agendamentos são pausados após 60 dias sem atividade no repositório.
+
 # Arquivo Local 0.9.67-phase2-dev — AppImage do Linux (parte 2)
 
 ## Novidades da 0.9.67
