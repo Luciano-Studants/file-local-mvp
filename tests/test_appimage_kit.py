@@ -74,6 +74,11 @@ class AppImageKitTests(unittest.TestCase):
             self.assertTrue(digest == '' or re.fullmatch(r'[0-9a-f]{64}', digest), name)
         self.assertRegex(pins['libreoffice']['version'], r'^\d+\.\d+\.\d+$')
 
+    def test_linux_package_ships_license_texts(self):
+        self.assertIn("licenses / 'Tesseract'", self.linux)
+        self.assertIn("licenses / 'LibreOffice'", self.linux)
+        self.assertIn('dpkg -S', (ROOT / 'tools' / 'preparar_tesseract_linux.sh').read_text('utf-8'))
+
     def test_ignored_external_folders(self):
         ignored = (ROOT / '.gitignore').read_text('utf-8').split()
         for folder in ('/ffmpeg/', '/libreoffice/', '/tesseract/'):

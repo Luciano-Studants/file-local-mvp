@@ -9,6 +9,7 @@ Pedido do Luciano (11/12/2026): app para qualquer pessoa no Windows e no Linux, 
 4. **Merge na `main`:** necessário para publicar. Só com autorização explícita do Luciano; ordem #11 → … → #35.
 
 ## Bloqueios de publicação (não são código)
+- Inventário e pendências jurídicas: `docs/REVISAO-JURIDICA-1-0.md` (0.9.70). **O nome «FileHub» tem marca registrada nos EUA e produtos homônimos: escolher outro.**
 - Jurídico: redistribuição do FFmpeg LGPL (texto da licença e código-fonte correspondente), patentes AAC/MP3, DLLs do Tesseract, pesos U²-Net/DUTS-TR, nome/marca.
 - Assinatura de código do `Setup.exe` (sem ela o SmartScreen avisa «editor desconhecido») e das atualizações.
 - Teste manual do instalador num Windows limpo; Linux nunca foi testado em máquina real fora da CI.

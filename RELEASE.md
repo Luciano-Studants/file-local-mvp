@@ -1,3 +1,9 @@
+# Arquivo Local 0.9.70-phase2-dev — Revisão jurídica (inventário) e licenças no pacote Linux
+
+## Novidades da 0.9.70
+- Novo `docs/REVISAO-JURIDICA-1-0.md`: inventário do que o pacote redistribui, o que cada licença costuma exigir e as pendências (não é parecer jurídico). Inclui a pesquisa do nome «FileHub», que **tem marca registrada nos EUA e vários produtos de mesmo nome**.
+- O pacote Linux passa a levar os textos de licença do Tesseract (um `copyright` por pacote do apt de cada biblioteca copiada) e os do LibreOffice em `licenses/`.
+
 # Arquivo Local 0.9.69-phase2-dev — Versões fixadas
 
 ## Novidades da 0.9.69

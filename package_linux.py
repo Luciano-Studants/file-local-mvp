@@ -56,6 +56,13 @@ if has_libreoffice:
 
 licenses = dest / 'licenses'
 licenses.mkdir(exist_ok=True)
+if has_tesseract and (root / 'tesseract' / 'licenses').is_dir():      # textos «copyright» dos pacotes do apt copiados junto com o Tesseract
+    shutil.copytree(root / 'tesseract' / 'licenses', licenses / 'Tesseract', dirs_exist_ok=True)
+if has_libreoffice:       # MPL-2.0: textos de licença e a origem (url + SHA-256) acompanham o LibreOffice
+    (licenses / 'LibreOffice').mkdir(exist_ok=True)
+    for item in (root / 'libreoffice').iterdir():
+        if item.is_file() and (item.suffix.lower() in ('.txt', '.html', '.md') or item.name.upper().startswith(('LICENSE', 'COPYING', 'CREDITS', 'NOTICE', 'ORIGEM'))):
+            shutil.copyfile(item, licenses / 'LibreOffice' / item.name)
 for name in ('LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md'):
     shutil.copyfile(root / name, dest / name)
 shutil.copyfile(root / 'LICENSE', licenses / 'GPL-3.0.txt')
