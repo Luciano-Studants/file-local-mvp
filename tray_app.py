@@ -404,7 +404,7 @@ class TrayApplication:
         settings_action = QAction('Atalhos e integração…', menu)
         settings_action.triggered.connect(self.open_settings)
         menu.addAction(settings_action)
-        self.updates = UpdateController(self.app, self.quit, self)
+        self.updates = UpdateController(self.app, self.quit)
         self.updates.add_menu_actions(menu)
         self.updates.start_background()
         menu.addSeparator()

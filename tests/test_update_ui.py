@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox
 
 import update_ui
+from tray_app import TrayApplication
 import updater
 
 
@@ -71,6 +72,17 @@ class UpdateUiTests(unittest.TestCase):
             offer.assert_not_called()
             controller._on_checked(info, '', True)               # manual sempre mostra
             offer.assert_called_once()
+
+    def test_real_tray_builds_with_the_update_menu(self):
+        """Regressão: o controlador de atualização quebrou a abertura do app (pai que não era QObject); o teste exige a bandeja de verdade."""
+        with mock.patch('tray_app.QSystemTrayIcon.isSystemTrayAvailable', return_value=True):
+            controller = TrayApplication(self.app)
+        controller.poller.stop()
+        self.assertIsNotNone(controller.tray)
+        self.assertIsInstance(controller.updates, update_ui.UpdateController)
+        texts = [action.text() for action in controller.tray_menu.actions()]
+        self.assertIn('Verificar atualizações agora', texts)
+        self.assertIn('Verificar atualizações a cada 4 dias', texts)
 
 
 if __name__ == '__main__':
