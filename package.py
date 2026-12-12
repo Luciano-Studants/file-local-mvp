@@ -16,9 +16,8 @@ if os.name != 'nt':
     raise SystemExit('Execute este script no Windows para gerar o pacote Windows.')
 # OCR (0.9.22): os dados de idioma sempre entram; o programa Tesseract do Windows entra se a pasta «tesseract» (tesseract.exe + DLLs) estiver ao lado deste script.
 data_args = ['--add-data', f'tessdata{os.pathsep}tessdata', '--add-data', f'models{os.pathsep}models']       # models/: u2netp.onnx da remoção de fundo (0.9.25)
-if (root / 'tesseract' / 'tesseract.exe').is_file():
-    data_args += ['--add-data', f'tesseract{os.pathsep}tesseract']
-else:
+has_tesseract = (root / 'tesseract' / 'tesseract.exe').is_file()   # copiado para dentro do pacote depois do PyInstaller (ver abaixo)
+if not has_tesseract:
     print('AVISO: pasta «tesseract» ausente; o pacote sairá sem o programa de OCR (o OCR fica indisponível até instalá-lo).')
 # Áudio/Vídeo (0.9.43): o FFmpeg entra só se a pasta «ffmpeg» (ffmpeg.exe + ffprobe.exe) estiver ao lado deste script E for um build LGPL.
 if (root / 'ffmpeg' / 'ffmpeg.exe').is_file() or (root / 'ffmpeg' / 'bin' / 'ffmpeg.exe').is_file():
@@ -27,8 +26,9 @@ if (root / 'ffmpeg' / 'ffmpeg.exe').is_file() or (root / 'ffmpeg' / 'bin' / 'ffm
     _build = mediatools.build_info()
     if not _build or _build['license'] != 'lgpl':
         raise SystemExit('A pasta «ffmpeg» não tem um build LGPL (sem --enable-gpl/--enable-nonfree); o pacote não será gerado.')
-    data_args += ['--add-data', f'ffmpeg{os.pathsep}ffmpeg']
+    has_ffmpeg = True
 else:
+    has_ffmpeg = False
     print('AVISO: pasta «ffmpeg» ausente; o pacote sairá sem o FFmpeg (as ferramentas de áudio ficam indisponíveis).')
 subprocess.run([
     sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
@@ -39,6 +39,14 @@ subprocess.run([
 ], check=True)
 
 dest = root / 'dist' / 'ArquivoLocal'
+# Programas externos entram como pastas inteiras, sem o PyInstaller analisá-los (evita DLLs duplicadas na raiz: ~70 MB).
+internal = dest / '_internal'
+if has_tesseract:
+    shutil.copytree(root / 'tesseract', internal / 'tesseract', dirs_exist_ok=True)
+if has_ffmpeg:
+    shutil.copytree(root / 'ffmpeg', internal / 'ffmpeg', dirs_exist_ok=True, ignore=shutil.ignore_patterns('ffplay.exe'))
+# Renderizador OpenGL por software do Qt (20 MB): o app usa só janelas comuns (QtWidgets), que não precisam dele.
+(internal / 'PySide6' / 'opengl32sw.dll').unlink(missing_ok=True)
 licenses = dest / 'licenses'
 licenses.mkdir(exist_ok=True)
 shutil.copyfile(root / 'LICENSE', dest / 'LICENSE')

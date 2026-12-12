@@ -22,7 +22,7 @@ function Install-FFmpeg {
     New-Item -ItemType Directory $tmp | Out-Null
     try {
         $pinned = [bool]$FFmpegSha256
-        $url = if ($FFmpegUrl) { $FFmpegUrl } else { $latest + 'ffmpeg-master-latest-win64-lgpl.zip' }
+        $url = if ($FFmpegUrl) { $FFmpegUrl } else { $latest + 'ffmpeg-master-latest-win64-lgpl-shared.zip' }
         if ($url -notmatch '^https://github\.com/') { throw 'Só aceito URL https://github.com/ para o FFmpeg.' }
         $zip = Join-Path $tmp 'ffmpeg.zip'
         Write-Host "Baixando $url ..."
@@ -54,7 +54,7 @@ function Install-FFmpeg {
         if ($banner -match '--enable-(gpl|nonfree)') { throw 'Este FFmpeg é GPL/nonfree; o app só aceita build LGPL. Nada foi instalado.' }
         if (Test-Path $dest) { Remove-Item $dest -Recurse -Force }
         New-Item -ItemType Directory $dest | Out-Null
-        Copy-Item (Join-Path $src 'bin\*') $dest
+        Copy-Item (Join-Path $src 'bin\*') $dest -Exclude 'ffplay.exe'   # o app não usa o player (136 MB)
         Get-ChildItem $src -File | Where-Object { $_.Name -match 'LICENSE|COPYING|README' } | Copy-Item -Destination $dest
         @("url: $url", "sha256: $hash", "data: $(Get-Date -Format s)", ($banner -split "`n")[0].Trim()) | Set-Content (Join-Path $dest 'ORIGEM.txt') -Encoding UTF8
         Write-Host "FFmpeg instalado em $dest"
