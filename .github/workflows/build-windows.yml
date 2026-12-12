@@ -6,6 +6,9 @@ on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: write      # só para criar a release (rascunho) quando a tag v* é enviada
+
 jobs:
   build:
     runs-on: windows-latest
@@ -37,6 +40,21 @@ jobs:
       - name: Relatório de tamanho do pacote
         if: always()
         run: powershell -ExecutionPolicy Bypass -File tools\relatorio_tamanho.ps1
+      - name: Assinar o manifesto da atualização (só em tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          UPDATE_PRIVATE_KEY: ${{ secrets.UPDATE_PRIVATE_KEY }}
+        run: |
+          if (-not $env:UPDATE_PRIVATE_KEY) { throw 'Falta o segredo UPDATE_PRIVATE_KEY (veja tools\gerar_chave_assinatura.py).' }
+          python tools\assinar_manifesto.py "${{ github.ref_name }}" dist
+      - name: Criar a release como RASCUNHO (você revisa e publica)
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: powershell
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --notes-file RELEASE.md (Get-ChildItem dist\*-Setup.exe, dist\*.zip, dist\*.sha256, dist\manifest.json, dist\manifest.json.sig).FullName
       - name: Guardar os arquivos gerados
         if: always()
         uses: actions/upload-artifact@v4

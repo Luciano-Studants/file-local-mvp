@@ -75,3 +75,4 @@ Registrar resultado no Project («Registro de continuidade») e abrir issue para
 
 - Mover (0.9.60): mover um arquivo para outra pasta e para outro disco/pendrive; recusar na confirmação e conferir que nada saiu; mover para uma pasta que já tem o mesmo nome (deve virar `-2`).
 - Seletores (0.9.61): abrir qualquer lista de escolha (ex.: «O que fazer» no Vídeo) e conferir que a lista aberta é um cartão arredondado, **sem** retângulo de sombra do Windows em volta; abrir a roda e conferir o mesmo.
+- Atualização (0.9.62): com a chave configurada e uma release de teste (rascunho publicado) mais nova, usar «Verificar atualizações agora»: deve oferecer, baixar com barra de progresso, pedir confirmação e abrir o instalador. Testar também: release com manifesto adulterado (deve recusar), sem internet (mensagem amigável) e a opção de desligar a verificação.

@@ -50,6 +50,8 @@ required = [
     'ArquivoLocal/source/Desktop/form_options.py',
     'ArquivoLocal/source/Desktop/subtitles.py',
     'ArquivoLocal/source/Desktop/movefiles.py',
+    'ArquivoLocal/source/Desktop/updater.py',
+    'ArquivoLocal/source/Desktop/update_ui.py',
     'ArquivoLocal/source/Desktop/archives.py',
     'ArquivoLocal/source/Desktop/documents.py',
     'ArquivoLocal/source/Desktop/slides.py',

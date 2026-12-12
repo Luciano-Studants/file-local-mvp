@@ -1,3 +1,12 @@
+# Arquivo Local 0.9.62-phase2-dev — Atualização pelo próprio app
+
+## Novidades da 0.9.62
+- Menu da bandeja: **Verificar atualizações agora** e **Verificar atualizações a cada 4 dias** (liga/desliga). Ao abrir o app, se passaram 4 dias, a consulta é feita em segundo plano e só avisa se houver versão nova.
+- Versão nova: **Baixar e instalar** (Windows), **Depois** ou **Pular esta versão**. Nada é instalado sem você aceitar.
+- Segurança: só `https` e só servidores do GitHub; o manifesto precisa de **assinatura Ed25519** válida; o instalador baixado é conferido por tamanho e SHA-256 do manifesto assinado. Qualquer divergência descarta o arquivo.
+- É o único código de rede do app (`updater.py`); converter continua 100% offline, e um teste barra rede em qualquer outro módulo.
+- Enquanto a chave de assinatura não for configurada (`tools/gerar_chave_assinatura.py`), o app não consulta a rede.
+
 # Arquivo Local 0.9.61-phase2-dev — Ajustes visuais
 
 ## Novidades da 0.9.61
