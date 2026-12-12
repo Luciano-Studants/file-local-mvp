@@ -185,9 +185,21 @@ class Combo(QComboBox):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setView(QListView(self))
-        popup = self.view().window()
+        self._style_popup()
+
+    def popup_container(self) -> QWidget:
+        """A janela da lista aberta (no Windows `view().window()` nem sempre é ela; o contêiner é o pai da lista)."""
+        view = self.view()
+        return view.parentWidget() or view.window()
+
+    def _style_popup(self) -> None:
+        popup = self.popup_container()
         popup.setWindowFlag(Qt.WindowType.NoDropShadowWindowHint, True)
         popup.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground, True)
+
+    def showPopup(self) -> None:
+        self._style_popup()          # reaplica: o Qt pode recriar a janela da lista entre aberturas
+        super().showPopup()
 
 
 class DurationInput(QWidget):

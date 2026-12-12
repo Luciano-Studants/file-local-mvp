@@ -44,7 +44,7 @@ class StyleTests(unittest.TestCase):
 
     def test_combo_popup_has_no_native_frame_or_shadow(self):
         combo = Combo()
-        popup = combo.view().window()
+        popup = combo.popup_container()
         self.assertTrue(popup.windowFlags() & Qt.WindowType.NoDropShadowWindowHint)
         self.assertTrue(popup.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground))
 
