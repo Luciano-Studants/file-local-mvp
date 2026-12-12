@@ -1,3 +1,10 @@
+# Arquivo Local 0.9.66-phase2-dev — AppImage do Linux (parte 1)
+
+## Novidades da 0.9.66
+- Novo workflow manual **Build Linux** (`.github/workflows/build-linux.yml`, Ubuntu 22.04) que gera o **AppImage** x86_64 com `package_linux.py`: PyInstaller + FFmpeg LGPL embutido (`tools/baixar_dependencias_linux.sh` confere SHA-256 e recusa build GPL/nonfree) + código-fonte e licenças dentro do pacote.
+- `smoke_package_linux.py` abre o programa empacotado, converte PNG→JPEG e, com FFmpeg embutido, WAV→MP3 com o PATH vazio, na pasta e no próprio AppImage.
+- Ainda **não** embutidos no Linux: Tesseract (OCR) e LibreOffice («PDF fiel»), que vêm nas próximas partes; o Qt usa as bibliotecas gráficas do sistema (EGL, xkbcommon, fontconfig). Nunca testado em máquina Linux real.
+
 # Arquivo Local 0.9.65-phase2-dev — Chave de atualização
 
 ## Novidades da 0.9.65
