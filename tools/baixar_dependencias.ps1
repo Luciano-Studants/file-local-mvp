@@ -107,6 +107,14 @@ function Install-LibreOffice {
         @("url: $url", "sha256: $hash", "versao: $version", "data: $(Get-Date -Format s)", 'licença: MPL-2.0 (código-fonte em https://www.libreoffice.org/download/download-libreoffice/)') | Set-Content (Join-Path $dest 'ORIGEM.txt') -Encoding UTF8
         $mb = [math]::Round(((Get-ChildItem $dest -Recurse -File | Measure-Object Length -Sum).Sum) / 1MB)
         Write-Host "LibreOffice $version extraído em $dest ($mb MB)"
+        Write-Host '-- LibreOffice: pastas por tamanho --'
+        foreach ($nivel in @($dest, (Join-Path $dest 'program'), (Join-Path $dest 'share'))) {
+            if (-not (Test-Path $nivel)) { continue }
+            Write-Host "[$($nivel.Substring($dest.Length))]"
+            Get-ChildItem $nivel -Directory | ForEach-Object { [pscustomobject]@{ B = (Get-ChildItem $_.FullName -Recurse -File | Measure-Object Length -Sum).Sum; N = $_.Name } } | Sort-Object B -Descending | Select-Object -First 25 | ForEach-Object { '{0,8:N1} MB  {1}' -f ($_.B / 1MB), $_.N }
+        }
+        Write-Host '-- LibreOffice: 30 maiores arquivos --'
+        Get-ChildItem $dest -Recurse -File | Sort-Object Length -Descending | Select-Object -First 30 | ForEach-Object { '{0,8:N1} MB  {1}' -f ($_.Length / 1MB), $_.FullName.Substring($dest.Length) }
     } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 
