@@ -34,6 +34,9 @@ jobs:
         run: powershell -ExecutionPolicy Bypass -File tools\baixar_dependencias.ps1 -Somente ffmpeg
       - name: Roteiro de build (testes, qualidade, PyInstaller, verificação, instalador)
         run: powershell -ExecutionPolicy Bypass -File instalador\build_windows.ps1
+      - name: Relatório de tamanho do pacote
+        if: always()
+        run: powershell -ExecutionPolicy Bypass -File tools\relatorio_tamanho.ps1
       - name: Guardar os arquivos gerados
         if: always()
         uses: actions/upload-artifact@v4
