@@ -24,7 +24,7 @@ REPOSITORY = 'Luciano-Studants/file-local-mvp'
 RELEASES_URL = f'https://api.github.com/repos/{REPOSITORY}/releases/latest'
 # Chave pública Ed25519 (base64, 32 bytes) da assinatura dos lançamentos. Vazia = atualização segura ainda não configurada: o app NÃO consulta a rede.
 # Gere o par com `python tools/gerar_chave_assinatura.py`; a chave privada vai só para o segredo UPDATE_PRIVATE_KEY do GitHub.
-UPDATE_PUBLIC_KEY = ''
+UPDATE_PUBLIC_KEY = '/XHDmu+y0WqqAUKqAwgqmMYnSLTervKIkfqtP231a+w='
 CHECK_INTERVAL = 4 * 24 * 3600
 ALLOWED_HOSTS = ('api.github.com', 'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com')
 MAX_JSON = 2 * 1024 * 1024
