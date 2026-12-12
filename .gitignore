@@ -13,3 +13,4 @@ dist/relatorio-qualidade/
 # programas externos copiados para empacotar (não vão para o Git)
 /tesseract/
 /ffmpeg/
+/libreoffice/

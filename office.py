@@ -11,6 +11,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 from pathlib import Path
@@ -32,7 +33,25 @@ class OfficeError(ValueError):
 PROFILE_PREFIX = 'arquivo-local-lo-'
 
 
+def bundled_soffice() -> str | None:
+    """LibreOffice que vem DENTRO do pacote (pasta `libreoffice/program/soffice.exe`), ao lado do módulo ou do executável."""
+    bases = [Path(__file__).resolve().parent]
+    for raw in (getattr(sys, '_MEIPASS', None), Path(sys.executable).parent if getattr(sys, 'frozen', False) else None):
+        if raw:
+            bases.append(Path(raw).resolve())
+    for base in bases:
+        for name in ('soffice.exe', 'soffice'):
+            candidate = base / 'libreoffice' / 'program' / name
+            if candidate.is_file():
+                return str(candidate)
+    return None
+
+
 def find_soffice() -> str | None:
+    """Primeiro o LibreOffice embutido no pacote (o sistema fica «fechado»), depois o instalado na máquina."""
+    inside = bundled_soffice()
+    if inside:
+        return inside
     found = shutil.which('soffice') or shutil.which('libreoffice')
     if found:
         return found

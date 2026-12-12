@@ -58,4 +58,21 @@ if (root / 'ffmpeg').is_dir():
         assert Path(data['outputs'][0]).stat().st_size > 0
     print('PASS: FFmpeg empacotado converteu WAV para MP3')
 
+# LibreOffice embutido: o soffice DENTRO do pacote precisa converter um texto em PDF de verdade (sem o do sistema).
+packaged_office = executable.parent / '_internal' / 'libreoffice' / 'program' / 'soffice.exe'
+if (root / 'libreoffice').is_dir():
+    assert packaged_office.is_file(), 'libreoffice/ foi gerado mas não entrou no pacote'
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder) / 'texto.txt'
+        source.write_text('Olá, Arquivo Local.\n', encoding='utf-8')
+        profile = Path(folder) / 'perfil'
+        result = subprocess.run(
+            [str(packaged_office), '--headless', '--norestore', '--nolockcheck', '--nodefault', f'-env:UserInstallation={profile.as_uri()}',
+             '--convert-to', 'pdf', '--outdir', folder, str(source)],
+            capture_output=True, text=True, timeout=240,
+        )
+        pdf = Path(folder) / 'texto.pdf'
+        assert pdf.is_file() and pdf.read_bytes()[:4] == b'%PDF', result.stderr or result.stdout
+    print('PASS: LibreOffice empacotado converteu texto em PDF')
+
 print('PASS: janela empacotada e conversão PNG para JPEG no worker')
