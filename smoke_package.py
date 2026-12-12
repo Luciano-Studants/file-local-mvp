@@ -73,6 +73,19 @@ if (root / 'libreoffice').is_dir():
         )
         pdf = Path(folder) / 'texto.pdf'
         assert pdf.is_file() and pdf.read_bytes()[:4] == b'%PDF', result.stderr or result.stdout
+    with tempfile.TemporaryDirectory() as folder:      # Calc também (planilha → PDF), para a poda não ter quebrado um módulo
+        import openpyxl
+        book = openpyxl.Workbook()
+        book.active['A1'] = 'Arquivo Local'
+        book.save(Path(folder) / 'planilha.xlsx')
+        result = subprocess.run(
+            [str(packaged_office), '--headless', '--norestore', '--nolockcheck', '--nodefault', f'-env:UserInstallation={(Path(folder) / "perfil").as_uri()}',
+             '--convert-to', 'pdf', '--outdir', folder, str(Path(folder) / 'planilha.xlsx')],
+            capture_output=True, text=True, timeout=240,
+        )
+        pdf = Path(folder) / 'planilha.pdf'
+        assert pdf.is_file() and pdf.read_bytes()[:4] == b'%PDF', result.stderr or result.stdout
     print('PASS: LibreOffice empacotado converteu texto em PDF')
+    print('PASS: LibreOffice empacotado converteu planilha em PDF')
 
 print('PASS: janela empacotada e conversão PNG para JPEG no worker')
