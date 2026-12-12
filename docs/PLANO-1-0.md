@@ -19,7 +19,7 @@ Pedido do Luciano (11/12/2026): app para qualquer pessoa no Windows e no Linux, 
 3. `updater.py` (sem Qt, testável) + tela de atualização + opção de desligar + testes com servidor local falso.
 4. Linux: AppImage (ou .deb + AppImage), integração com gerenciador de arquivos, adaptadores no lugar do `windows_bridge`. **Estado (0.9.66):** parte 1 feita (AppImage com app + FFmpeg LGPL, build manual); parte 2 (0.9.67): Tesseract e LibreOffice embutidos; faltam integração com o gerenciador de arquivos, adaptadores do `windows_bridge` e teste em Linux real.
 5. Renomear, versão 1.0.0, notas de lançamento, release com ZIP/Setup/AppImage + manifesto assinado.
-6. Rotina a cada 4 dias: CI agendada (`schedule` no GitHub Actions) com testes, `pip-audit`, checagem de licenças e do tamanho do pacote, abrindo issue se algo falhar. Isso é diferente do app consultar atualizações.
+6. **Feito (0.9.68)** — Rotina a cada 4 dias: CI agendada (`schedule` no GitHub Actions) com testes, `pip-audit`, checagem de licenças e do tamanho do pacote, abrindo issue se algo falhar. Isso é diferente do app consultar atualizações.
 
 ## Auditoria de tamanho (build 48905757149, 0.9.60) — resultado
 - Instalado: **896 MB**; `Setup.exe` **260 MB**; ZIP portátil 365 MB. (Os «650 MB» do artefato do GitHub eram instalador + ZIP juntos.)

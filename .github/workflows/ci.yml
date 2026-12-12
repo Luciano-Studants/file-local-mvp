@@ -9,6 +9,12 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '0 12 */4 * *'      # rotina a cada ~4 dias (dia do mês 1, 5, 9…; reinicia a cada mês): testes + pip-audit + licenças; abre issue se falhar
+
+permissions:
+  contents: read
+  issues: write                 # só para a rotina agendada avisar por issue
 
 jobs:
   test:
@@ -110,3 +116,22 @@ jobs:
         with:
           name: licencas
           path: licencas.md
+
+  avisar:
+    name: Avisar por issue (só na rotina agendada)
+    needs: [test, dependencias]
+    if: ${{ always() && github.event_name == 'schedule' && (needs.test.result == 'failure' || needs.dependencias.result == 'failure') }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Abrir (ou atualizar) a issue da rotina
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TESTES: ${{ needs.test.result }}
+          DEPENDENCIAS: ${{ needs.dependencias.result }}
+        run: |
+          title='Rotina de verificação falhou'
+          body="$(printf 'A rotina agendada falhou em %s.\n- Testes: %s\n- Dependências (pip-audit/licenças): %s\n- Execução: %s\n' "$(date -u +%F)" "$TESTES" "$DEPENDENCIAS" "$RUN_URL")"
+          number="$(gh issue list --repo "$REPO" --state open --search "$title in:title" --json number --jq '.[0].number // empty')"
+          if [ -n "$number" ]; then gh issue comment "$number" --repo "$REPO" --body "$body"; else gh issue create --repo "$REPO" --title "$title" --body "$body"; fi
