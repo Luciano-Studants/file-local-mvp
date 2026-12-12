@@ -25,6 +25,7 @@ from file_actions import format_path_lines, terminal_directory, validate_selecti
 from shelf import FileShelf
 import formtools
 import movefiles
+from update_ui import UpdateController
 import tool_registry
 from workspace_panel import FeaturePanel
 
@@ -403,6 +404,9 @@ class TrayApplication:
         settings_action = QAction('Atalhos e integração…', menu)
         settings_action.triggered.connect(self.open_settings)
         menu.addAction(settings_action)
+        self.updates = UpdateController(self.app, self.quit, self)
+        self.updates.add_menu_actions(menu)
+        self.updates.start_background()
         menu.addSeparator()
         quit_action = QAction('Sair', menu)
         quit_action.triggered.connect(self.quit)
