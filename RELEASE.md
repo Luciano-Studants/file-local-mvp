@@ -1,3 +1,9 @@
+# Arquivo Local 0.9.69-phase2-dev — Versões fixadas
+
+## Novidades da 0.9.69
+- LibreOffice do Windows fixado em **26.8.3** com SHA-256 em `tools/dependencias.json` (o build deixa de pegar «a mais recente»); se a versão sair de «stable», os scripts caem no arquivo da Document Foundation. O script do Linux também lê `libreoffice_linux` desse arquivo (fixado em 26.8.3 depois de um Build Linux, que imprime o SHA-256).
+- FFmpeg continua sem fixação: o BtbN só publica o build «latest» (muda todo dia) e builds datados por pouco tempo. O SHA-256 de cada build usado fica em `ffmpeg/ORIGEM.txt`; a decisão de como fixar para o 1.0 está em `docs/PLANO-1-0.md`.
+
 # Arquivo Local 0.9.68-phase2-dev — Rotina de verificação
 
 ## Novidades da 0.9.68

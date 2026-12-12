@@ -98,7 +98,12 @@ function Install-LibreOffice {
         $url = "$loBase$version/win/x86_64/$name"
         $msi = Join-Path $tmp $name
         Write-Host "Baixando $url ..."
-        Invoke-WebRequest -Uri $url -OutFile $msi -UseBasicParsing
+        try { Invoke-WebRequest -Uri $url -OutFile $msi -UseBasicParsing }
+        catch {      # versões antigas saem de «stable» e vão para o arquivo da Document Foundation
+            $url = "https://downloadarchive.documentfoundation.org/libreoffice/old/$version/win/x86_64/$name"
+            Write-Host "Não achei em «stable»; tentando $url ..."
+            Invoke-WebRequest -Uri $url -OutFile $msi -UseBasicParsing
+        }
         $hash = Get-Hash256 $msi
         if ($loPin -and $loPin.sha256) {
             if ($hash -ne $loPin.sha256.ToLower()) { throw "SHA-256 diferente do fixado (esperado $($loPin.sha256), obtido $hash). Nada foi instalado." }
