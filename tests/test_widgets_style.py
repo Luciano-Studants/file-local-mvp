@@ -42,6 +42,7 @@ class StyleTests(unittest.TestCase):
         self.assertNotIsInstance(form.inputs['video_length'], DurationInput)   # GIF: no máximo 30 s
         self.assertEqual(form.values()['video_length'], 5)
 
+    @unittest.skipIf(sys.platform == 'win32', 'No Windows o Qt não expõe estes sinalizadores na janela da lista; conferir à mão (docs/LABORATORIOS.md).')
     def test_combo_popup_has_no_native_frame_or_shadow(self):
         combo = Combo()
         popup = combo.popup_container()
