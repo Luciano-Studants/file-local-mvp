@@ -25,7 +25,8 @@ from engine import OCR_TARGETS, ONEPDF, PDF_MAX_MARGIN_MM, PDF_MAX_PAGES, PDF_CL
 import engine as engine_module
 from engine import BG_DEFAULT_MODEL, BG_TARGET, bg_options_from, VECTOR_INPUTS, VECTOR_MAX_WIDTH, set_vector_width, ConversionError, IMAGE_INPUTS, IMAGE_OUTPUTS, OUTPUT_FORMATS, RENAMEABLE_TARGETS, TOOL_SUFFIX, batch_rename_options, rename_options_from, rename_stem, RESIZE_MAX_SIDE, WATERMARK_POSITIONS, resize_target_size, SHAPE_KINDS, SHAPE_MAX_ITEMS, levels_image, levels_options_from, levels_resolve, luminance_histogram, shape_items_from, shapes_image, sharpen_image, sharpen_options_from, watermark_image, watermark_options_from
 from engine import BACKDROPS, BACKDROP_RATIOS, COLLAGE_MAX, COLLAGE_MIN, OPERATIONS, VERSION, backdrop_layout, collage_layout, adjust_image, inspect_metadata, jpeg_bytes, open_image, source_file
-from icons import category_icon
+from icons import category_icon, draw_icon
+import appicon
 from radial_menu import RadialAction, RadialWheel, audio_tool_actions, image_tool_actions, pdf_tool_actions
 from widgets import ChipGroup, Combo, HistogramView, SliderRow, swatch_pixmap
 import pdfinfo
@@ -62,6 +63,51 @@ CATEGORIES = OrderedDict([
     ('subtitles', ('Legendas', 'SRT, VTT, ASS e texto', True)),
     ('archives', ('ZIP', 'ZIP, TAR e GZ', True)),
 ])
+
+HOME_COLUMNS = 5
+# frase de cada categoria na tela inicial (só o que o app faz de verdade)
+HOME_SUMMARY = {
+    'images': 'Converter, recortar, anotar e comprimir',
+    'video': 'Converter, cortar, GIF e extrair áudio',
+    'audio': 'Converter, cortar, normalizar e etiquetas',
+    'pdf': 'Unir, separar, comprimir e proteger',
+    'documents': 'TXT, MD, HTML, DOCX, ODT e PDF fiel',
+    'slides': 'PPTX e ODP, inclusive PDF fiel',
+    'spreadsheets': 'CSV, TSV, XLSX e ODS',
+    'epub': 'Livros digitais sem DRM',
+    'subtitles': 'SRT, VTT, ASS e texto',
+    'archives': 'ZIP, TAR e GZ',
+}
+
+
+class CategoryCard(QPushButton):
+    """Cartão da tela inicial: ícone, nome e uma frase. É um botão (teclado e leitor de tela funcionam); os textos são rótulos por dentro."""
+
+    def __init__(self, key: str, label: str, summary: str, parent=None):
+        super().__init__(parent)
+        self.key = key
+        self.setObjectName('CategoryCard')
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setAccessibleName(label)
+        self.setAccessibleDescription(summary)
+        self.setToolTip(f'{label}: {summary}')
+        inner = QVBoxLayout(self)
+        inner.setContentsMargins(16, 14, 16, 14)
+        inner.setSpacing(4)
+        icon = QLabel()
+        icon.setPixmap(draw_icon(key, theme.ACCENT, 28))
+        icon.setFixedSize(28, 28)
+        title = QLabel(label); title.setObjectName('CardTitle')
+        text = QLabel(summary); text.setObjectName('CardText'); text.setWordWrap(True)
+        for widget in (icon, title, text):
+            widget.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        inner.addWidget(icon)
+        inner.addSpacing(4)
+        inner.addWidget(title)
+        inner.addWidget(text)
+        inner.addStretch(1)
+        self.setMinimumHeight(140)
+
 
 AUDIO_INFO = tool_registry.AUDIO_INFO      # ferramenta de leitura: não gera arquivo (0.9.43)
 AUDIO_CONVERT = tool_registry.AUDIO_CONVERT
@@ -216,6 +262,11 @@ class FeaturePanel(QMainWindow):
 
         header = QHBoxLayout()
         header.setSpacing(14)
+        logo = QLabel()
+        logo.setObjectName('Logo')
+        logo.setPixmap(appicon.app_icon().pixmap(44, 44))
+        logo.setFixedSize(44, 44)
+        header.addWidget(logo)
         brand = QVBoxLayout()
         brand.setSpacing(0)
         title = QLabel(f'arquivo<span style="color:{theme.ACCENT}">.</span>local')
@@ -231,6 +282,8 @@ class FeaturePanel(QMainWindow):
         self.files_label.setWordWrap(True)
         header.addWidget(self.files_label, 2)
         self.choose_button = QPushButton('Abrir arquivo')
+        self.choose_button.setObjectName('Primary')
+        self.choose_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.choose_button.clicked.connect(self.choose_files)
         header.addWidget(self.choose_button)
         self.settings_button = QPushButton('Atalhos')
@@ -319,24 +372,28 @@ class FeaturePanel(QMainWindow):
     # ------------------------------------------------------------------
     def _build_home(self):
         layout = QVBoxLayout(self.home_page)
-        layout.setContentsMargins(4, 26, 4, 4)
+        layout.setContentsMargins(4, 18, 4, 4)
         layout.setSpacing(14)
-        layout.addStretch(1)
         intro = QLabel('O que você quer fazer hoje?')
         intro.setObjectName('PageTitle')
         intro.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(intro)
-        desc = QLabel('Escolha uma categoria na barra acima. Imagens e PDF já funcionam; as demais aparecem para mostrar o que vem a seguir e ficam desativadas até serem implementadas e validadas.')
+        desc = QLabel('Escolha uma categoria, abra um arquivo ou arraste arquivos para esta janela. Tudo acontece neste computador e os originais nunca são alterados.')
         desc.setObjectName('Muted'); desc.setWordWrap(True); desc.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(desc)
-        cards = QHBoxLayout(); cards.setSpacing(14)
-        for key, label, summary in (('images', 'Imagens', 'Converter, recortar, anotar, adicionar fundo e comprimir'),
-                                    ('pdf', 'PDF', 'Ver as páginas, extrair texto, separar e unir arquivos')):
-            card = QPushButton(f'{label}\n{summary}')
-            card.setObjectName('CategoryCard'); card.setMinimumHeight(104); card.setCursor(Qt.CursorShape.PointingHandCursor)
+        grid = QGridLayout(); grid.setSpacing(12)
+        self.home_cards: dict[str, QPushButton] = {}
+        for index, (key, (label, _desc, _available)) in enumerate(CATEGORIES.items()):
+            card = CategoryCard(key, label, HOME_SUMMARY[key])
             card.clicked.connect(lambda checked=False, category=key: self.select_category(category))
-            cards.addWidget(card)
-        layout.addLayout(cards)
+            grid.addWidget(card, index // HOME_COLUMNS, index % HOME_COLUMNS)
+            self.home_cards[key] = card
+        for column in range(HOME_COLUMNS):
+            grid.setColumnStretch(column, 1)
+        layout.addLayout(grid)
+        drop = QLabel('Arraste arquivos para cá ou use «Abrir arquivo»')
+        drop.setObjectName('DropHint'); drop.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(drop)
         tip = QLabel('Dica: selecione um arquivo no Explorer e segure Shift para converter, ou use Shift + F9 para as ferramentas do arquivo.')
         tip.setObjectName('Caption'); tip.setWordWrap(True); tip.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(tip)

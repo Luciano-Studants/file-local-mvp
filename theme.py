@@ -96,7 +96,12 @@ def panel_stylesheet() -> str:
     QPushButton#Primary:disabled{{background:{LINE_STRONG};color:#fff}}
     QPushButton#CategoryCard,QPushButton#ToolCardButton{{background:{CARD};border:1px solid {LINE};border-radius:14px;text-align:left;padding:14px;color:{TEXT}}}
     QPushButton#CategoryCard:hover,QPushButton#ToolCardButton:hover{{border-color:{ACCENT};color:{TEXT}}}
-    QPushButton#CategoryCard{{font-size:14px;min-height:94px}}
+    QPushButton#CategoryCard{{padding:0;min-height:120px}}
+    QPushButton#CategoryCard:hover{{background:{ACCENT_SOFT}}}
+    QPushButton#CategoryCard:focus{{border:2px solid {ACCENT}}}
+    QLabel#CardTitle{{font-size:15px;font-weight:700;background:transparent}}
+    QLabel#CardText{{color:{MUTED};font-size:12px;background:transparent}}
+    QLabel#DropHint{{border:2px dashed {LINE_STRONG};border-radius:14px;color:{MUTED};padding:16px}}
     QPushButton#CategoryCard:disabled,QPushButton#ToolCardButton:disabled{{color:{DISABLED};background:{BG};border-color:{LINE}}}
     QLineEdit,QSpinBox,QDoubleSpinBox,QComboBox{{background:{CARD};border:1px solid {LINE_STRONG};border-radius:8px;padding:7px 8px;selection-background-color:{ACCENT}}}
     QSpinBox::up-button,QSpinBox::down-button,QDoubleSpinBox::up-button,QDoubleSpinBox::down-button{{width:0;border:0}}
