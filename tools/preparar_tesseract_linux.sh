@@ -25,5 +25,14 @@ outside="$(ldd "$abs/tesseract" | awk '/=> \//{print $3}' | grep -v "^$abs/lib/"
 [ -z "$outside" ] || { echo "Ainda usa bibliotecas de fora do pacote:"; echo "$outside" >&2; exit 1; }
 tesseract/tesseract --version | head -1
 printf 'origem: apt (%s)\ndata: %s\n' "$(dpkg -s tesseract-ocr 2>/dev/null | awk '/^Version/{print $2}')" "$(date -Is)" > tesseract/ORIGEM.txt
-cp -a /usr/share/doc/tesseract-ocr/copyright tesseract/LICENSE-tesseract.txt 2>/dev/null || true
+# Licenças: o texto «copyright» de cada pacote do apt de onde veio o programa ou uma biblioteca copiada (obrigação de quem redistribui).
+mkdir -p tesseract/licenses
+for file in "$exe" tesseract/lib/*.so*; do
+  src="$file"; [ "$file" = "$exe" ] || src="$(find /usr/lib /lib -name "$(basename "$file")" 2>/dev/null | head -1 || true)"
+  [ -n "$src" ] || continue
+  pkg="$(dpkg -S "$(readlink -f "$src")" 2>/dev/null | head -1 | cut -d: -f1 || true)"
+  [ -n "$pkg" ] || continue
+  [ -f "tesseract/licenses/$pkg.copyright" ] || cp -L "/usr/share/doc/$pkg/copyright" "tesseract/licenses/$pkg.copyright" 2>/dev/null || true
+done
+echo "$(ls tesseract/licenses | wc -l) textos de licença copiados."
 du -sh tesseract
