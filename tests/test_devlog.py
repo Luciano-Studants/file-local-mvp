@@ -394,3 +394,48 @@ class TrayWiringTests(DevlogBase):
         controller, _ = self.build(Settings(dev_mode=True))
         controller.controller.notify('Arquivo Local', 'Teste de aviso')
         self.assertIn('aviso', [e['tipo'] for e in devlog.read_events(controller.dev_folder())])
+
+
+class LoggerQualityTests(DevlogBase):
+    """Achados do primeiro log real (1.1.1): ruído por propagação, Alt+Alt, 'página: None', usuário aparecendo no relatório."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.app = QApplication.instance() or QApplication([])
+
+    def setUp(self):
+        super().setUp()
+        devlog.enable(self.folder)
+        devlog_qt.install(self.app)
+        self.addCleanup(devlog_qt.uninstall, self.app)
+
+    def test_clique_em_botao_dentro_de_pais_gera_um_registro_so(self):
+        window = QWidget(); box = QWidget(); QVBoxLayout(window).addWidget(box)
+        label = QPushButton('Filho', box); QVBoxLayout(box).addWidget(label)
+        self.addCleanup(window.close); window.show()
+        before = len([e for e in devlog.read_events(self.folder) if e['tipo'] == 'clique'])
+        from PySide6.QtWidgets import QLabel
+        plain = QLabel('texto', box); box.layout().addWidget(plain)          # QLabel ignora o clique e o Qt o repassa aos pais
+        QTest.mouseClick(plain, Qt.MouseButton.LeftButton)
+        after = [e for e in devlog.read_events(self.folder) if e['tipo'] == 'clique']
+        self.assertEqual(len(after) - before, 1)
+
+    def test_modificador_sozinho_nao_vira_atalho(self):
+        field = QLineEdit(); self.addCleanup(field.close); field.show()
+        QTest.keyClick(field, Qt.Key.Key_Alt)
+        self.assertEqual([e for e in devlog.read_events(self.folder) if e['tipo'] == 'tecla'], [])
+        QTest.keyClick(field, Qt.Key.Key_Delete)
+        self.assertEqual(len([e for e in devlog.read_events(self.folder) if e['tipo'] == 'tecla']), 1)
+
+    def test_descricao_de_ferramenta_nao_diz_none(self):
+        self.assertIn('Video Cut', devlog.describe({'tipo': 'pagina', 'ferramenta': 'Video Cut', 't': '2026-12-13T10:00:00.000'}))
+        self.assertNotIn('None', devlog.describe({'tipo': 'pagina', 'ferramenta': 'Video Cut', 't': '2026-12-13T10:00:00.000'}))
+
+    def test_relatorio_mascara_usuario_em_barras_escapadas(self):
+        import diagnostics
+        text = repr(['C:\\Users\\Luciano\\Pictures\\a.png']) + ' C:\\Users\\Luciano\\x'
+        with mock.patch('diagnostics.Path.home', return_value=Path('C:/Users/Luciano')):
+            self.assertNotIn('Luciano', diagnostics.mask_home(text))
+
+    def test_mensagem_do_painel_entra_no_log(self):
+        self.assertIn('Abra um arquivo', devlog.describe({'tipo': 'painel_msg', 'ferramenta': 'Subtitle Sync', 'mensagem': 'Abra um arquivo antes', 't': '2026-12-13T10:00:00.000'}))

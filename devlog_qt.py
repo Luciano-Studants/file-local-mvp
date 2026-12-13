@@ -15,6 +15,7 @@ import devlog
 
 BUTTONS = {Qt.MouseButton.LeftButton: 'esquerdo', Qt.MouseButton.RightButton: 'direito', Qt.MouseButton.MiddleButton: 'do meio'}
 SPECIAL_KEYS = {Qt.Key.Key_Escape, Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Delete, Qt.Key.Key_Backspace} | {getattr(Qt.Key, f'Key_F{n}') for n in range(1, 13)}
+MODIFIER_KEYS = {Qt.Key.Key_Alt, Qt.Key.Key_Control, Qt.Key.Key_Shift, Qt.Key.Key_Meta, Qt.Key.Key_AltGr}
 MODIFIERS = Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.AltModifier | Qt.KeyboardModifier.MetaModifier
 LEVELS = {QtMsgType.QtWarningMsg: 'aviso do Qt', QtMsgType.QtCriticalMsg: 'crítico do Qt', QtMsgType.QtFatalMsg: 'fatal do Qt'}
 
@@ -56,9 +57,21 @@ def describe_widget(widget: QWidget, pos=None) -> dict:
 class ActionFilter(QObject):
     """Filtro global de eventos: um registro por clique (com o estado novo de caixas marcáveis), por atalho e por janela aberta/fechada."""
 
+    _last: tuple | None = None
+
+    def _is_repeat(self, event) -> bool:
+        """O Qt entrega o MESMO evento a cada widget-pai que o ignora; só o primeiro destinatário (o widget sob o mouse) conta."""
+        key = (int(event.type().value), event.timestamp(), getattr(event, 'key', lambda: 0)() if event.type() == QEvent.Type.KeyPress else int(event.button().value))
+        if key == self._last:
+            return True
+        self._last = key
+        return False
+
     def eventFilter(self, obj, event):
         try:
             kind = event.type()
+            if kind in (QEvent.Type.MouseButtonRelease, QEvent.Type.KeyPress) and self._is_repeat(event):
+                return False
             if kind == QEvent.Type.MouseButtonRelease and isinstance(obj, QWidget) and event.button() in BUTTONS:
                 info = describe_widget(obj, event.position().toPoint())
                 info['botao'] = BUTTONS[event.button()]
@@ -70,6 +83,8 @@ class ActionFilter(QObject):
                     QTimer.singleShot(0, lambda b=target, i=info: self._toggled(b, i))
             elif kind == QEvent.Type.KeyPress and isinstance(obj, QWidget) and not is_secret_field(obj):
                 key, modifiers = event.key(), event.modifiers()
+                if key in MODIFIER_KEYS:
+                    return False                    # Alt/Ctrl/Shift sozinhos não são atalho
                 if (modifiers & MODIFIERS) or key in SPECIAL_KEYS:
                     name = QKeySequence(int(modifiers.value) | key).toString()
                     if name:

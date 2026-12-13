@@ -368,7 +368,11 @@ def describe(event: dict) -> str:
     if kind == 'janela':
         return f"janela «{event.get('titulo')}» {event.get('acao')}"
     if kind == 'pagina':
-        return f"página: {event.get('categoria') or event.get('pagina')}"
+        if event.get('ferramenta'):
+            return f"ferramenta aberta: {event.get('ferramenta')}"
+        return f"categoria: {event.get('categoria') or event.get('pagina')}"
+    if kind == 'painel_msg':
+        return f"mensagem do painel ({event.get('ferramenta')}): {event.get('mensagem')}"
     if kind == 'arquivos':
         return f"{event.get('quantidade')} arquivo(s) no painel: {', '.join(str(p) for p in event.get('caminhos', [])[:3])}"
     if kind == 'executar':
