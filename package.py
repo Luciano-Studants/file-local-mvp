@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 from engine import VERSION
+import winversion
 
 root = Path(__file__).resolve().parent
 os.chdir(root)
@@ -34,8 +35,12 @@ else:
 has_libreoffice = (root / 'libreoffice' / 'program' / 'soffice.exe').is_file()
 if not has_libreoffice:
     print('AVISO: pasta «libreoffice» ausente; o pacote sairá sem ele («PDF fiel» e conversões de Office pedem o LibreOffice instalado na máquina).')
+# Metadados do .exe (aba «Detalhes»: nome, versão, descrição): menos suspeito para o Defender/SmartScreen e exigidos por certificados de projetos de código aberto.
+version_file = root / 'build' / 'versao-windows.txt'
+version_file.parent.mkdir(exist_ok=True)
+version_file.write_text(winversion.render(VERSION), encoding='utf-8')
 subprocess.run([
-    sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir',
+    sys.executable, '-m', 'PyInstaller', '--noconfirm', '--clean', '--onedir', '--noupx', '--version-file', str(version_file),
     '--name', 'ArquivoLocal', '--collect-all', 'pypdf', '--collect-all', 'resvg_py', '--collect-all', 'pillow_heif', '--collect-all', 'pypdfium2', '--collect-all', 'pypdfium2_raw', '--collect-all', 'onnxruntime', '--collect-all', 'numpy',
     '--hidden-import', 'win32com.client', '--hidden-import', 'pythoncom',
     '--hidden-import', 'pywintypes', '--hidden-import', 'win32gui',

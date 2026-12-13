@@ -10,6 +10,17 @@ AppId={{6F1B2E1C-3D55-4C9E-9A57-5B1E7A0C42D1}
 AppName=Arquivo Local
 AppVersion={#AppVersion}
 AppPublisher=Arquivo Local (projeto de código aberto, GPL-3.0)
+AppPublisherURL=https://github.com/Luciano-Studants/file-local-mvp
+AppSupportURL=https://github.com/Luciano-Studants/file-local-mvp/issues
+AppUpdatesURL=https://github.com/Luciano-Studants/file-local-mvp/releases
+AppCopyright=GPL-3.0-only
+VersionInfoCompany=Arquivo Local (projeto de código aberto)
+VersionInfoDescription=Instalador do Arquivo Local
+VersionInfoProductName=Arquivo Local
+#if Pos("-", AppVersion) == 0
+VersionInfoVersion={#AppVersion}.0
+VersionInfoProductVersion={#AppVersion}
+#endif
 DefaultDirName={autopf}\Arquivo Local
 DefaultGroupName=Arquivo Local
 DisableProgramGroupPage=yes

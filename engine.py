@@ -23,7 +23,7 @@ import importlib
 import tool_registry
 import formtools
 
-VERSION = '1.0.3'
+VERSION = '1.1.0'
 MAX_BYTES = 100 * 1024 * 1024
 AUDIO_MAX_BYTES = 512 * 1024 * 1024      # áudio e vídeo de entrada (o arquivo é lido em fluxo pelo FFmpeg, não carregado na memória)
 AUDIO_CONVERT='Convert Audio'

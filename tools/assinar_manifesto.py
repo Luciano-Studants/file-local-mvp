@@ -16,6 +16,8 @@ if not assets:
     raise SystemExit('Nenhum *-Setup.exe em ' + str(folder))
 manifest = json.dumps({'version': version, 'assets': assets}, indent=2, sort_keys=True).encode('utf-8')
 key = Ed25519PrivateKey.from_private_bytes(base64.b64decode(os.environ['UPDATE_PRIVATE_KEY'].strip()))
+for name, data in assets.items():
+    (folder / (name + '.sha256')).write_text(data['sha256'] + '  ' + name + '\n', encoding='ascii')       # igual ao do ZIP: «hash  arquivo»
 (folder / 'manifest.json').write_bytes(manifest)
 (folder / 'manifest.json.sig').write_bytes(base64.b64encode(key.sign(manifest)))
 print('Manifesto assinado:', ', '.join(assets))

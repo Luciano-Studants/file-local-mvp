@@ -9,7 +9,7 @@
    - Mercado igual (gerenciar/converter arquivos) + nome igual = risco real de conflito e de confusão. Sugestão: escolher outro nome (ou manter «Arquivo Local», que também precisa de busca) e **só então** fazer a busca formal de marca. A troca no código é um passo único (constante de nome + textos + instalador).
 2. **FFmpeg:** decidido (12/12): a release guarda o build exato e o código-fonte correspondente (0.9.71, `ffmpeg-origem/`).
 3. **HEIC com x265 (pillow-heif):** manter, limitar a leitura ou remover a gravação de HEIC (ver §3).
-4. **Assinatura de código** do `Setup.exe` (certificado pago; sem ela o SmartScreen avisa «editor desconhecido»).
+4. **Assinatura de código** do `Setup.exe` (sem ela o SmartScreen avisa «editor desconhecido»). Opções, condições e passo a passo, com o fluxo já preparado no workflow: `docs/ASSINATURA-DE-CODIGO.md`.
 
 ## 2. O projeto
 - Licença do app: **GPL-3.0-only** (base Open Tangerine, GPL-3.0-only, © 2026 Sintax Error Private Limited; ícones do original **não** usados). Código-fonte completo vai dentro do pacote (`source/`) e no GitHub.

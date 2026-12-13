@@ -1,4 +1,4 @@
-# Arquivo Local — 1.0.3
+# Arquivo Local — 1.1.0
 
 Conversor e caixa de ferramentas de arquivos que roda **offline**, no seu computador (Windows 10/11 e Linux), baseado educacionalmente na edição Desktop do Open Tangerine. O projeto é independente e não usa logotipos da ferramenta de referência. Licença GPL-3.0-only; consulte `LICENSE`, `NOTICE` e `THIRD_PARTY_NOTICES.md`. A identidade visual segue um design system quente: rodas em vidro pêssego com fatia ativa laranja, chips, sliders e amostras de cor.
 
@@ -113,4 +113,10 @@ O ZIP-fonte distribuído com este protótipo não é um executável. Para compil
 .\.venv\Scripts\python.exe verify_package.py
 ```
 
-O executável não é assinado e pode exibir aviso do SmartScreen. **Não** desative Defender/SmartScreen para contornar aviso.
+O executável ainda não tem assinatura de código e o Windows pode exibir aviso do SmartScreen («editor desconhecido»). **Não** desative Defender/SmartScreen para contornar aviso: confira o SHA-256 publicado na release. O plano para assinar e as condições estão em `docs/ASSINATURA-DE-CODIGO.md`.
+
+## Política de assinatura de código (Code signing policy)
+Status: **candidatura ainda não feita**; hoje as versões **não** são assinadas. Se o projeto for aceito no programa gratuito para código aberto, os instaladores do Windows serão assinados assim: *Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org)*.
+- **Equipe:** mantenedor, revisor e aprovador de cada assinatura: [@Luciano-Studants](https://github.com/Luciano-Studants) (projeto de uma pessoa; MFA obrigatório).
+- **Só se assina** o que o CI público constrói a partir da tag; cada assinatura exige aprovação manual.
+- **Privacidade:** nada dos seus arquivos sai do computador. A única conexão de rede é a consulta de versões ao GitHub (a cada 4 dias, desligável em Configuração), sem enviar dados pessoais.
