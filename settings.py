@@ -18,13 +18,14 @@ class Settings:
     hotkey: str = DEFAULT_HOTKEY            # atalho global das ferramentas do arquivo
     middle_click: bool = False              # Shift + botão do meio abre a roda de ferramentas
     notify_done: bool = True                # aviso na bandeja quando uma conversão termina (erros e cancelamentos sempre avisam)
+    dev_mode: bool = False                  # Modo de Desenvolvedor: registra o que acontece no app (devlog.py); fica ligado entre aberturas
 
     def validated(self) -> 'Settings':
         try:
             hotkey = parse_hotkey(self.hotkey)[2]
         except ValueError:
             hotkey = DEFAULT_HOTKEY
-        return Settings(hotkey=hotkey, middle_click=bool(self.middle_click), notify_done=self.notify_done is not False)
+        return Settings(hotkey=hotkey, middle_click=bool(self.middle_click), notify_done=self.notify_done is not False, dev_mode=self.dev_mode is True)
 
 
 def default_settings_path() -> Path:
@@ -43,7 +44,7 @@ def load_settings(path: Path | None = None) -> Settings:
         if not isinstance(raw, dict) or Path(target).stat().st_size > 16384:
             return Settings()
         return Settings(hotkey=raw.get('hotkey', DEFAULT_HOTKEY) if isinstance(raw.get('hotkey'), str) else DEFAULT_HOTKEY,
-                        middle_click=raw.get('middle_click') is True, notify_done=raw.get('notify_done') is not False).validated()
+                        middle_click=raw.get('middle_click') is True, notify_done=raw.get('notify_done') is not False, dev_mode=raw.get('dev_mode') is True).validated()
     except (OSError, ValueError, RuntimeError):
         return Settings()
 

@@ -35,6 +35,7 @@ Conversor/ferramentas de arquivos **offline** para Windows 10/11 (também roda e
 - Versão: `engine.VERSION` precisa acompanhar o cabeçalho do `RELEASE.md` (`tests/test_version.py`).
 - **Ainda não exercitados no Windows:** PyInstaller, instalador (Inno Setup) e o app empacotado (workflow «Build Windows»); checklist manual em `docs/LABORATORIOS.md`.
 - Pendências legais: HEVC/x265, H.264, DLLs do Tesseract, pesos U²-Net/DUTS-TR, patentes AAC/MP3.
+- **Modo de Desenvolvedor (1.1.0):** `devlog.py` (núcleo) + `devlog_qt.py` (UI). Código novo que faz algo relevante (ação do usuário, job, erro tratado) chama `devlog.log('tipo', **dados)` — é no-op com o modo desligado. **Nunca** passar senha/conteúdo de formulário: chaves com senha/token/segredo são ocultadas e `CONTENT_KEYS` viram contagem, mas não dependa só disso.
 - Prefixos de widget no painel: `ac_ at_ ch_ tr_ nm_ ca_ bl_ vz_` (áudio) e `cp_` (PDF comprimir). Ferramenta de áudio nova entra num grupo de `tool_registry.AUDIO_GROUPS`.
 
 ## Fluxo de trabalho

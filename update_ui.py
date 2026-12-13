@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QStandardPaths, QTimer, QUrl, Signal
 from PySide6.QtGui import QAction, QDesktopServices
 from PySide6.QtWidgets import QMessageBox, QProgressDialog
 
+import devlog
 import engine
 import updater
 
@@ -99,6 +100,7 @@ class UpdateController(QObject):
 
     def _on_checked(self, info, error: str, manual: bool) -> None:
         self.busy = False
+        devlog.log('atualizacao', resultado=('erro: ' + error) if error else ('nenhuma versão nova' if info is None else 'versão nova ' + str(info.version)), manual=manual)
         if not error:
             self.state['last_check'] = time.time()      # falha de rede não conta: tenta de novo na próxima abertura
             self._save()
@@ -159,6 +161,7 @@ class UpdateController(QObject):
             self.progress_dialog.setValue(int(done * 100 / total))
 
     def _on_downloaded(self, path: str, error: str) -> None:
+        devlog.log('atualizacao', resultado=('download falhou: ' + error) if error else 'instalador baixado e conferido')
         if self.progress_dialog is not None:
             self.progress_dialog.close()
             self.progress_dialog = None

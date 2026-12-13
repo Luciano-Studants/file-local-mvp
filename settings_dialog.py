@@ -7,8 +7,10 @@ from pathlib import Path
 
 from PySide6.QtCore import QStandardPaths, Qt, QUrl
 from PySide6.QtGui import QDesktopServices, QGuiApplication
-from PySide6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (QCheckBox, QDialog, QFileDialog, QHBoxLayout, QInputDialog, QLabel, QMessageBox, QPushButton, QTabWidget, QVBoxLayout,
+                               QWidget)
 
+import devlog
 import diagnostics
 import shell_integration
 import theme
@@ -36,6 +38,7 @@ class SettingsDialog(QDialog):
         self.tabs.addTab(self._build_shortcuts_tab(), 'Atalhos')
         self.tabs.addTab(self._build_general_tab(), 'Geral')
         self.tabs.addTab(self._build_updates_tab(), 'Atualizações')
+        self.tabs.addTab(self._build_dev_tab(), 'Desenvolvedor')
         self.tabs.addTab(self._build_about_tab(), 'Sobre')
         layout.addWidget(self.tabs, 1)
 
@@ -133,6 +136,36 @@ class SettingsDialog(QDialog):
         layout.addStretch(1)
         return page
 
+    def _build_dev_tab(self) -> QWidget:
+        page, layout = self._page()
+        layout.addWidget(self._note(
+            'Período de testes: com o modo ligado o app anota data, hora, função usada, duração, cada clique, avisos e erros (inclusive falhas inesperadas '
+            'e o desligamento do PC). O registro fica só neste computador; nada é enviado. Senhas nunca são gravadas e não há registro de movimento do mouse. '
+            'Ao terminar, gere o arquivo .md e anexe na conversa com o Claude.'))
+        self.dev_check = QCheckBox('Modo de Desenvolvedor (registrar tudo)')
+        self.dev_check.toggled.connect(self.toggle_dev_mode)
+        layout.addWidget(self.dev_check)
+        self.dev_status = QLabel(); self.dev_status.setWordWrap(True); self.dev_status.setObjectName('Caption')
+        layout.addWidget(self.dev_status)
+        row = QHBoxLayout()
+        self.dev_note_button = QPushButton('Anotar problema…')
+        self.dev_note_button.setToolTip('Escreva o que deu errado ou o que você esperava; a nota entra na linha do tempo do relatório')
+        self.dev_note_button.clicked.connect(self.add_dev_note)
+        self.dev_report_button = QPushButton('Registrar Log em .Md')
+        self.dev_report_button.setObjectName('Primary')
+        self.dev_report_button.clicked.connect(self.save_dev_report)
+        row.addWidget(self.dev_note_button); row.addWidget(self.dev_report_button); row.addStretch(1)
+        layout.addLayout(row)
+        row2 = QHBoxLayout()
+        self.dev_folder_button = QPushButton('Abrir pasta do log')
+        self.dev_folder_button.clicked.connect(self.open_dev_folder)
+        self.dev_clear_button = QPushButton('Limpar log')
+        self.dev_clear_button.clicked.connect(self.clear_dev_log)
+        row2.addWidget(self.dev_folder_button); row2.addWidget(self.dev_clear_button); row2.addStretch(1)
+        layout.addLayout(row2)
+        layout.addStretch(1)
+        return page
+
     def _build_about_tab(self) -> QWidget:
         page, layout = self._page()
         name = QLabel(f'arquivo<span style="color:{theme.ACCENT}">.</span>local'); name.setTextFormat(Qt.TextFormat.RichText); name.setObjectName('Brand')
@@ -188,6 +221,82 @@ class SettingsDialog(QDialog):
             self.updates_check.blockSignals(True); self.updates_check.setChecked(updates.auto_enabled()); self.updates_check.blockSignals(False)
             last = updates.last_check()
             self.updates_status.setText('Última verificação: ' + (time.strftime('%d/%m/%Y %H:%M', time.localtime(last)) if last else 'ainda não houve.'))
+        self.refresh_dev()
+
+    def _dev_available(self) -> bool:
+        return hasattr(self.tray_app, 'set_dev_mode') and hasattr(self.tray_app, 'dev_folder')
+
+    def refresh_dev(self) -> None:
+        available = self._dev_available()
+        on = devlog.is_enabled()
+        self.dev_check.blockSignals(True); self.dev_check.setChecked(on); self.dev_check.setEnabled(available); self.dev_check.blockSignals(False)
+        folder = self.tray_app.dev_folder() if available else None
+        size = devlog.total_bytes(folder) if folder else 0
+        events = len(devlog.read_events(folder)) if folder and size else 0
+        self.dev_status.setText(('LIGADO — registrando agora. ' if on else 'Desligado. ') + f'Log atual: {events} eventos, {size / 1024:.0f} KB.' if available
+                                else 'Indisponível neste modo de execução.')
+        for button in (self.dev_note_button,):
+            button.setEnabled(on)
+        for button in (self.dev_report_button, self.dev_folder_button, self.dev_clear_button):
+            button.setEnabled(available)
+
+    def toggle_dev_mode(self, enabled: bool) -> None:
+        if not self._dev_available():
+            return
+        ok = self.tray_app.set_dev_mode(bool(enabled))
+        self.message.setText(('Modo de Desenvolvedor ligado: a partir de agora tudo é registrado (indicador visível no painel).' if enabled else
+                              'Modo de Desenvolvedor desligado. O log continua guardado até você limpá-lo.') if ok else
+                             'Não foi possível alterar o Modo de Desenvolvedor (veja o aviso da bandeja).')
+        self.refresh_dev()
+
+    def add_dev_note(self) -> None:
+        text, ok = QInputDialog.getMultiLineText(self, 'Anotar problema', 'O que aconteceu? (entra no relatório, sem senhas):')
+        if ok and text.strip():
+            devlog.log('nota', texto=text.strip()[:2000])
+            self.message.setText('Nota registrada na linha do tempo.')
+
+    def build_dev_report(self) -> str:
+        """Markdown completo (resumo, funções, erros, linha do tempo, ambiente). Funciona também com o modo desligado, a partir do log guardado."""
+        folder = self.tray_app.dev_folder()
+        settings = self.tray_app.settings
+        environment = diagnostics.format_report(diagnostics.collect({
+            'atalho': settings.hotkey, 'botão do meio': settings.middle_click, 'avisar ao concluir': getattr(settings, 'notify_done', True),
+            'modo de desenvolvedor': devlog.is_enabled()}))
+        return devlog.build_report(devlog.read_events(folder), environment=environment, fatal=devlog.read_fatal(folder))
+
+    def save_dev_report(self) -> None:
+        if not self._dev_available():
+            return
+        if devlog.is_enabled():
+            devlog.log('relatorio', acao='gerar .md')
+        text = self.build_dev_report()
+        documents = QStandardPaths.writableLocation(QStandardPaths.StandardLocation.DocumentsLocation) or str(Path.home())
+        suggested = Path(documents) / time.strftime('arquivo-local-log-%Y%m%d-%H%M.md')
+        chosen, _ = QFileDialog.getSaveFileName(self, 'Registrar Log em .Md', str(suggested), 'Markdown (*.md)')
+        if not chosen:
+            return
+        target = devlog.unique_path(chosen)                      # nunca sobrescreve um arquivo existente
+        try:
+            target.write_text(text, encoding='utf-8')
+        except OSError as error:
+            self.message.setText(f'Não foi possível gravar o arquivo: {error}')
+            return
+        self.message.setText(f'Relatório salvo em {target.name}. Anexe-o na conversa com o Claude.')
+
+    def open_dev_folder(self) -> None:
+        if self._dev_available():
+            folder = self.tray_app.dev_folder()
+            folder.mkdir(parents=True, exist_ok=True)
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(folder)))
+
+    def clear_dev_log(self) -> None:
+        if not self._dev_available():
+            return
+        answer = QMessageBox.question(self, 'Limpar log', 'Apagar todo o log registrado até agora? Gere o .md antes se quiser guardá-lo.')
+        if answer == QMessageBox.StandardButton.Yes:
+            devlog.clear(self.tray_app.dev_folder())
+            self.message.setText('Log apagado.')
+            self.refresh_dev()
 
     # ------------------------------------------------------------------ ações
     def toggle_context_menu(self) -> None:
