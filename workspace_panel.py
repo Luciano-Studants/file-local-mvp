@@ -286,8 +286,8 @@ class FeaturePanel(QMainWindow):
         self.choose_button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.choose_button.clicked.connect(self.choose_files)
         header.addWidget(self.choose_button)
-        self.settings_button = QPushButton('Atalhos')
-        self.settings_button.setToolTip('Atalho global, botão do meio e menu de contexto do Explorer')
+        self.settings_button = QPushButton('Configuração')
+        self.settings_button.setToolTip('Atalhos, início com o Windows, avisos, atualizações e informações do app')
         header.addWidget(self.settings_button)
         outer.addLayout(header)
 

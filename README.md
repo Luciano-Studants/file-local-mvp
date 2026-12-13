@@ -1,4 +1,4 @@
-# Arquivo Local — 1.0.2
+# Arquivo Local — 1.0.3
 
 Conversor e caixa de ferramentas de arquivos que roda **offline**, no seu computador (Windows 10/11 e Linux), baseado educacionalmente na edição Desktop do Open Tangerine. O projeto é independente e não usa logotipos da ferramenta de referência. Licença GPL-3.0-only; consulte `LICENSE`, `NOTICE` e `THIRD_PARTY_NOTICES.md`. A identidade visual segue um design system quente: rodas em vidro pêssego com fatia ativa laranja, chips, sliders e amostras de cor.
 

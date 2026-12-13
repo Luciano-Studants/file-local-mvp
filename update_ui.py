@@ -40,8 +40,27 @@ class UpdateController(QObject):
         auto.setCheckable(True)
         auto.setChecked(bool(self.state.get('enabled', True)))
         auto.toggled.connect(self._set_auto)
+        self.auto_action = auto
         menu.addAction(check_now)
         menu.addAction(auto)
+
+    def auto_enabled(self) -> bool:
+        return bool(self.state.get('enabled', True))
+
+    def last_check(self) -> float:
+        """Instante (epoch) da última verificação concluída, 0 se nunca."""
+        try:
+            return float(self.state.get('last_check', 0) or 0)
+        except (TypeError, ValueError):
+            return 0.0
+
+    def set_auto(self, enabled: bool) -> None:
+        """Liga/desliga a verificação automática (usado pela janela de Configuração); mantém o item da bandeja igual."""
+        action = getattr(self, 'auto_action', None)
+        if action is not None and action.isChecked() != bool(enabled):
+            action.setChecked(bool(enabled))          # dispara _set_auto
+            return
+        self._set_auto(enabled)
 
     def _set_auto(self, enabled: bool) -> None:
         self.state['enabled'] = bool(enabled)
