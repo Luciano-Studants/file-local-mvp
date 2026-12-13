@@ -1,3 +1,9 @@
+# Arquivo Local 0.9.71-phase2-dev — Build e fonte do FFmpeg guardados na release
+
+## Novidades da 0.9.71
+- Os scripts de download do FFmpeg (Windows e Linux) guardam em `ffmpeg-origem/` o **zip/tar exato** que entrou no pacote e o **código-fonte correspondente** (commit ou tag lido da linha de versão, baixado do repositório do FFmpeg), mais um `ffmpeg-LEIA-ME.txt` com a configuração do build. O workflow do Windows anexa esses arquivos à release (rascunho), cumprindo a oferta de código-fonte da LGPL e permitindo fixar o FFmpeg: depois da primeira release, copie a URL e o SHA-256 do `ffmpeg-build-*.zip` da release para `tools/dependencias.json`.
+- Decisão de nome: **o nome segue «Arquivo Local»** (projeto de estudo; nenhum produto homônimo encontrado em busca rápida). A troca para «FileHub» foi descartada.
+
 # Arquivo Local 0.9.70-phase2-dev — Revisão jurídica (inventário) e licenças no pacote Linux
 
 ## Novidades da 0.9.70

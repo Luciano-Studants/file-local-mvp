@@ -19,6 +19,26 @@ $loBase = 'https://download.documentfoundation.org/libreoffice/stable/'
 $latest = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/'
 function Get-Hash256($path) { (Get-FileHash $path -Algorithm SHA256).Hash.ToLower() }
 
+# Para a release (LGPL): guarda o build exato que entrou no pacote e o código-fonte correspondente (commit ou tag lido da linha de versão).
+# Vão para «ffmpeg-origem\» (fora do Git); o workflow anexa esses arquivos à release.
+function Save-FFmpegOrigin($Zip, $Banner, $Hash) {
+    $out = Join-Path $root 'ffmpeg-origem'
+    if (Test-Path $out) { Remove-Item $out -Recurse -Force }
+    New-Item -ItemType Directory $out | Out-Null
+    Copy-Item $Zip (Join-Path $out ('ffmpeg-build-' + $Hash.Substring(0, 12) + '.zip'))
+    $first = ($Banner -split "`n")[0]
+    $ref = $null
+    if ($first -match '-g([0-9a-f]{7,40})') { $ref = $Matches[1] }
+    elseif ($first -match 'ffmpeg version n?(\d+\.\d+(\.\d+)?)') { $ref = 'refs/tags/n' + $Matches[1] }
+    if (-not $ref) { Write-Host "AVISO: não consegui ler o commit/versão do FFmpeg em «$first»; o código-fonte NÃO foi baixado."; return }
+    $url = "https://github.com/FFmpeg/FFmpeg/archive/$ref.tar.gz"
+    $name = 'ffmpeg-fonte-' + ($ref -replace '[^0-9A-Za-z._-]', '_') + '.tar.gz'
+    Write-Host "Baixando o código-fonte do FFmpeg: $url"
+    Invoke-WebRequest -Uri $url -OutFile (Join-Path $out $name) -UseBasicParsing
+    @("build: $first", "zip original: $Hash", "fonte: $url", ($Banner -split "`n" | Where-Object { $_ -match '^configuration:' } | Select-Object -First 1)) | Set-Content (Join-Path $out 'ffmpeg-LEIA-ME.txt') -Encoding UTF8
+    Write-Host "Origem do FFmpeg guardada em $out"
+}
+
 function Install-FFmpeg {
     $dest = Join-Path $root 'ffmpeg'
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ('arquivo-local-ffmpeg-' + [guid]::NewGuid().ToString('N'))
@@ -61,6 +81,7 @@ function Install-FFmpeg {
         Get-ChildItem $src -File | Where-Object { $_.Name -match 'LICENSE|COPYING|README' } | Copy-Item -Destination $dest
         @("url: $url", "sha256: $hash", "data: $(Get-Date -Format s)", ($banner -split "`n")[0].Trim()) | Set-Content (Join-Path $dest 'ORIGEM.txt') -Encoding UTF8
         Write-Host "FFmpeg instalado em $dest"
+        Save-FFmpegOrigin -Zip $zip -Banner $banner -Hash $hash
     } finally { Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue }
 }
 

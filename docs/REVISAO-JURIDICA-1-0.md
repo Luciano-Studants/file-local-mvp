@@ -3,11 +3,11 @@
 > **Isto NÃO é parecer jurídico.** É o inventário técnico do que o pacote redistribui, o que cada licença costuma exigir e o que ainda não está resolvido, para levar a um advogado de propriedade intelectual/software. Preparado em 12/12/2026 (0.9.70). Onde há dúvida, está marcado **CONFIRMAR**.
 
 ## 1. Decisões que dependem do Luciano (nada disso é código)
-1. **Nome «FileHub»: não recomendo.** Pesquisa rápida na web (12/12/2026, não substitui busca de anterioridade no INPI/USPTO/EUIPO):
+1. **Nome: decidido em 12/12 manter «Arquivo Local» (projeto de estudo). «FileHub» foi descartado:** Pesquisa rápida na web (12/12/2026, não substitui busca de anterioridade no INPI/USPTO/EUIPO):
    - há marca **FILEHUB registrada nos EUA** (registro 5836579, de 13/08/2019, nº de série 88266605; conferir classe e titular em https://trademarks.justia.com/882/66/filehub-88266605.html);
    - há vários produtos de software com nome igual ou quase igual: «CB FileHub» (Android), «FileHub – File Explorer» (iOS), «File Hub» da imoreapps (iOS), «RAV FileHub» (app do roteador RAVPower), um serviço de automação chamado «filehub» e um projeto no SourceForge.
    - Mercado igual (gerenciar/converter arquivos) + nome igual = risco real de conflito e de confusão. Sugestão: escolher outro nome (ou manter «Arquivo Local», que também precisa de busca) e **só então** fazer a busca formal de marca. A troca no código é um passo único (constante de nome + textos + instalador).
-2. **FFmpeg:** decidir como cumprir a oferta de código-fonte da LGPL (ver §3) — recomendação: guardar, na própria release, o código-fonte do build usado e o texto da licença.
+2. **FFmpeg:** decidido (12/12): a release guarda o build exato e o código-fonte correspondente (0.9.71, `ffmpeg-origem/`).
 3. **HEIC com x265 (pillow-heif):** manter, limitar a leitura ou remover a gravação de HEIC (ver §3).
 4. **Assinatura de código** do `Setup.exe` (certificado pago; sem ela o SmartScreen avisa «editor desconhecido»).
 
