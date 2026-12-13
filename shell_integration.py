@@ -71,3 +71,47 @@ def uninstall(registry=None) -> bool:
             except OSError:
                 ok = False
     return ok
+
+
+# ----- iniciar junto com o Windows (chave Run do usuário; o instalador usa o mesmo nome de valor) -----
+RUN_KEY = r'Software\Microsoft\Windows\CurrentVersion\Run'
+RUN_VALUE = 'ArquivoLocal'
+
+
+def startup_command() -> str:
+    """Comando que o Windows executa ao entrar na conta (sem argumentos: abre na bandeja)."""
+    if getattr(sys, 'frozen', False):
+        return f'"{sys.executable}"'
+    executable = sys.executable
+    if os.name == 'nt' and Path(executable).name.lower() == 'python.exe':
+        pythonw = Path(executable).with_name('pythonw.exe')
+        executable = str(pythonw) if pythonw.exists() else executable
+    return f'"{executable}" "{Path(__file__).with_name("app.py")}"'
+
+
+def startup_enabled(registry=None) -> bool:
+    reg = _registry(registry)
+    try:
+        with reg.OpenKey(reg.HKEY_CURRENT_USER, RUN_KEY) as key:
+            return bool(reg.QueryValueEx(key, RUN_VALUE)[0])
+    except OSError:
+        return False
+
+
+def set_startup(enabled: bool, command: str | None = None, registry=None) -> bool:
+    """Liga ou desliga o início com o Windows; mexe só no valor «ArquivoLocal» da chave Run do usuário atual."""
+    reg = _registry(registry)
+    try:
+        if enabled:
+            with reg.CreateKey(reg.HKEY_CURRENT_USER, RUN_KEY) as key:
+                reg.SetValueEx(key, RUN_VALUE, 0, reg.REG_SZ, command or startup_command())
+        else:
+            try:
+                with reg.OpenKey(reg.HKEY_CURRENT_USER, RUN_KEY, 0, reg.KEY_SET_VALUE) as key:
+                    reg.DeleteValue(key, RUN_VALUE)
+            except FileNotFoundError:
+                pass
+        return True
+    except OSError:
+        return False
+

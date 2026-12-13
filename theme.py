@@ -99,6 +99,10 @@ def panel_stylesheet() -> str:
     QPushButton#CategoryCard{{padding:0;min-height:120px}}
     QPushButton#CategoryCard:hover{{background:{ACCENT_SOFT}}}
     QPushButton#CategoryCard:focus{{border:2px solid {ACCENT}}}
+    QTabWidget::pane{{border:0;border-top:1px solid {LINE};top:-1px}}
+    QTabBar::tab{{background:transparent;color:{MUTED};padding:8px 16px;border:0;border-bottom:2px solid transparent;margin-right:4px}}
+    QTabBar::tab:hover{{color:{TEXT}}}
+    QTabBar::tab:selected{{color:{TEXT};font-weight:600;border-bottom:2px solid {ACCENT}}}
     QLabel#CardTitle{{font-size:15px;font-weight:700;background:transparent}}
     QLabel#CardText{{color:{MUTED};font-size:12px;background:transparent}}
     QLabel#DropHint{{border:2px dashed {LINE_STRONG};border-radius:14px;color:{MUTED};padding:16px}}

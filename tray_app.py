@@ -107,6 +107,7 @@ class JobController(QObject):
         self.tray = tray
         self.panel = None
         self.capabilities = capabilities if capabilities is not None else probe_capabilities()
+        self.notify_on_success = True          # preferência «avisar quando terminar» (a TrayApplication ajusta ao carregar/salvar)
         self.worker: ConversionTask | None = None
         self.active_job: dict | None = None
         self.pending_jobs = deque()
@@ -226,7 +227,10 @@ class JobController(QObject):
         self.job_finished.emit(success, message, outputs, paths, target)
         if success:
             detail = Path(outputs[0]).name if outputs else 'concluído'
-            self.notify('Arquivo Local', f'Concluído: {detail}')
+            if self.notify_on_success:
+                self.notify('Arquivo Local', f'Concluído: {detail}')
+            elif self.panel:
+                self.panel.status.setText(f'Concluído: {detail}')
         elif message.startswith('Cancelado'):
             self.notify('Arquivo Local', message)
         else:
@@ -288,6 +292,7 @@ class TrayApplication:
         self.tray_menu = None
         self.status_action = None
         self.settings = load_settings()
+        self.controller.notify_on_success = self.settings.notify_done
         self._middle_was_down = False
         self.tray = self._create_tray()
         self.controller.tray = self.tray
@@ -351,12 +356,18 @@ class TrayApplication:
                 ok = False
                 message = f'Não foi possível registrar {normalized} (outro aplicativo pode estar usando); o atalho {self.global_hotkey.hotkey} continua valendo.'
                 normalized = self.global_hotkey.hotkey
-        self.settings = Settings(hotkey=normalized, middle_click=bool(middle_click)).validated()
+        self.settings = Settings(hotkey=normalized, middle_click=bool(middle_click), notify_done=self.settings.notify_done).validated()
         if not save_settings(self.settings):
             ok = False
             message = 'As preferências valem nesta sessão, mas não foi possível gravá-las no disco.'
         self._publish_hotkey_state()
         return ok, message
+
+    def set_notify_done(self, enabled: bool) -> bool:
+        """Liga/desliga o aviso na bandeja ao concluir uma conversão (valeu já; devolve False se não gravou no disco)."""
+        self.settings = Settings(hotkey=self.settings.hotkey, middle_click=self.settings.middle_click, notify_done=bool(enabled)).validated()
+        self.controller.notify_on_success = self.settings.notify_done
+        return save_settings(self.settings)
 
     def open_settings(self):
         from settings_dialog import SettingsDialog
@@ -392,7 +403,7 @@ class TrayApplication:
         status.setEnabled(False)
         menu.addAction(status)
         self.status_action = status
-        settings_action = QAction('Atalhos e integração…', menu)
+        settings_action = QAction('Configuração…', menu)
         settings_action.triggered.connect(self.open_settings)
         menu.addAction(settings_action)
         self.updates = UpdateController(self.app, self.quit)

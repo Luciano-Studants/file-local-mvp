@@ -1,3 +1,12 @@
+# Arquivo Local 1.0.3 — Configuração completa
+
+## Novidades da 1.0.3
+- O botão **Atalhos** virou **Configuração** (e o item da bandeja também), com quatro abas:
+  - **Atalhos:** o que já existia (atalho global, Shift + botão do meio, menu de contexto do Explorer).
+  - **Geral:** **iniciar com o Windows** (liga/desliga na hora, só no seu usuário, sem administrador) e **avisar na bandeja quando uma conversão terminar** (erros e cancelamentos sempre avisam).
+  - **Atualizações:** liga/desliga a verificação automática (a cada 4 dias), «Verificar agora» e a data da última verificação. O item da bandeja continua igual e acompanha.
+  - **Sobre:** versão e licença, **Copiar diagnóstico** (versões, programas embutidos e preferências, sem senhas nem nomes de arquivos; sua pasta pessoal aparece como «~») e **Abrir pasta de dados**.
+
 # Arquivo Local 1.0.2 — Painel renovado
 
 ## Novidades da 1.0.2
