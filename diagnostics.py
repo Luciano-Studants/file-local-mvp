@@ -21,7 +21,9 @@ def mask_home(text: str) -> str:
     home = str(Path.home())
     if not home or home in ('/', '\\'):
         return text
-    for variant in {home, home.replace('\\', '/'), home.replace('/', '\\')}:
+    variants = {home, home.replace('\\', '/'), home.replace('/', '\\')}
+    variants |= {v.replace('\\', '\\\\') for v in variants if '\\' in v}      # «C:\\\\Users\\\\x» dentro de listas e JSON
+    for variant in sorted(variants, key=len, reverse=True):
         text = text.replace(variant, '~')
     return text
 

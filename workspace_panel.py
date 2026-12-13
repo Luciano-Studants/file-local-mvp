@@ -3726,10 +3726,20 @@ class FeaturePanel(QMainWindow):
     # ------------------------------------------------------------------
     def run_selected(self):
         devlog.log('executar', ferramenta=self.selected_tool or self.operation.currentData(), arquivos=len(self.files))
+        before = self.status.text()
+        try:
+            self._run_selected()
+        finally:
+            after = self.status.text()
+            if after and after != before:
+                devlog.log('painel_msg', ferramenta=self.selected_tool, mensagem=after)    # ex.: validação que impediu o job
+
+    def _run_selected(self):
         if self.selected_tool in formtools.BY_TARGET:
             self._run_form(formtools.BY_TARGET[self.selected_tool]); return
         target = self.selected_tool or self.operation.currentData()
         if not self.files:
+            devlog.log('painel_msg', ferramenta=target, mensagem='Abra um arquivo antes de usar a ferramenta.')
             QMessageBox.information(self, 'Arquivo Local', 'Abra um arquivo antes de usar a ferramenta.')
             return
         if target == 'Crop → PNG' and (self.crop_width.value() < 1 or self.crop_height.value() < 1):

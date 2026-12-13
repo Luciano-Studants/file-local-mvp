@@ -1,3 +1,9 @@
+# Arquivo Local 1.1.1 — Log do Modo de Desenvolvedor mais limpo
+
+## Novidades da 1.1.1
+- **Modo de Desenvolvedor (correções achadas no primeiro log real):** um clique agora gera **um** registro (antes cada widget-pai repetia o mesmo clique, inflando 5–10×); «Alt+Alt» e outros modificadores sozinhos deixam de aparecer como atalho; a abertura de uma ferramenta passa a mostrar o nome dela (antes «página: None»); mensagens do painel que impedem um job (ex.: «Abra um arquivo…») entram na linha do tempo; o relatório passa a esconder o nome de usuário também em caminhos com barras duplas (listas e JSON).
+- Nada mudou nas conversões.
+
 # Arquivo Local 1.1.0 — Cara nova, Configuração completa e instalador menos assustador
 
 ## Novidades da 1.1.0
