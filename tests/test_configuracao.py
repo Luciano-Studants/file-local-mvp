@@ -130,9 +130,9 @@ class DialogTests(unittest.TestCase):
         self.addCleanup(dialog.close)
         return dialog
 
-    def test_quatro_abas(self):
+    def test_cinco_abas(self):
         dialog = self.make()
-        self.assertEqual([dialog.tabs.tabText(i) for i in range(dialog.tabs.count())], ['Atalhos', 'Geral', 'Atualizações', 'Sobre'])
+        self.assertEqual([dialog.tabs.tabText(i) for i in range(dialog.tabs.count())], ['Atalhos', 'Geral', 'Atualizações', 'Desenvolvedor', 'Sobre'])
         self.assertEqual(dialog.windowTitle(), 'Configuração')
 
     def test_iniciar_com_o_windows_grava_na_chave_run(self):

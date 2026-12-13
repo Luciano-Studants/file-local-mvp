@@ -103,6 +103,7 @@ def panel_stylesheet() -> str:
     QTabBar::tab{{background:transparent;color:{MUTED};padding:8px 16px;border:0;border-bottom:2px solid transparent;margin-right:4px}}
     QTabBar::tab:hover{{color:{TEXT}}}
     QTabBar::tab:selected{{color:{TEXT};font-weight:600;border-bottom:2px solid {ACCENT}}}
+    QLabel#DevBadge{{background:{ACCENT};color:#ffffff;border-radius:9px;padding:2px 10px;font-size:11px;font-weight:700}}
     QLabel#CardTitle{{font-size:15px;font-weight:700;background:transparent}}
     QLabel#CardText{{color:{MUTED};font-size:12px;background:transparent}}
     QLabel#DropHint{{border:2px dashed {LINE_STRONG};border-radius:14px;color:{MUTED};padding:16px}}

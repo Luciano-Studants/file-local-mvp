@@ -27,6 +27,7 @@ from engine import BG_DEFAULT_MODEL, BG_TARGET, bg_options_from, VECTOR_INPUTS, 
 from engine import BACKDROPS, BACKDROP_RATIOS, COLLAGE_MAX, COLLAGE_MIN, OPERATIONS, VERSION, backdrop_layout, collage_layout, adjust_image, inspect_metadata, jpeg_bytes, open_image, source_file
 from icons import category_icon, draw_icon
 import appicon
+import devlog
 from radial_menu import RadialAction, RadialWheel, audio_tool_actions, image_tool_actions, pdf_tool_actions
 from widgets import ChipGroup, Combo, HistogramView, SliderRow, swatch_pixmap
 import pdfinfo
@@ -276,6 +277,10 @@ class FeaturePanel(QMainWindow):
         subtitle.setObjectName('Muted')
         brand.addWidget(title)
         brand.addWidget(subtitle)
+        self.dev_badge = QLabel('●  Modo de Desenvolvedor ligado — registrando')
+        self.dev_badge.setObjectName('DevBadge')
+        self.dev_badge.setVisible(False)
+        brand.addWidget(self.dev_badge)
         header.addLayout(brand, 1)
         self.files_label = QLabel('Nenhum arquivo selecionado')
         self.files_label.setObjectName('FilePill')
@@ -994,9 +999,15 @@ class FeaturePanel(QMainWindow):
         key = 'images' if target in IMAGE_TARGETS or target.startswith(tool_registry.GROUP_PREFIX) else 'pdf'
         return self.controller.capabilities.get(key, (False, 'Dependência indisponível.'))
 
+    def set_dev_indicator(self, on: bool) -> None:
+        """Faixa visível enquanto o Modo de Desenvolvedor registra (e o título da janela diz o mesmo)."""
+        self.dev_badge.setVisible(bool(on))
+        self.setWindowTitle('Arquivo Local — Modo de Desenvolvedor' if on else 'Arquivo Local')
+
     def select_category(self, category: str):
         if category not in CATEGORIES:
             return
+        devlog.log('pagina', categoria=category)
         self.active_category = category
         self.category_title.setText(CATEGORIES[category][0])
         category_available = CATEGORIES[category][2]
@@ -1106,6 +1117,7 @@ class FeaturePanel(QMainWindow):
         if target not in OPERATIONS and target not in READONLY_TOOLS:
             return
         self.selected_tool = target
+        devlog.log('pagina', ferramenta=target)
         self.operation.blockSignals(True)
         self.operation.setCurrentIndex(self.operation.findData(target))
         self.operation.blockSignals(False)
@@ -3644,6 +3656,7 @@ class FeaturePanel(QMainWindow):
         self._clear_passwords()
         self._redact_reset(); self._form_reset()
         self.files = list(dict.fromkeys(str(path) for path in paths))
+        devlog.log('arquivos', quantidade=len(self.files), caminhos=self.files)
         self.to_folder.blockSignals(True); self.to_folder.setChecked(len(self.files) > 1); self.to_folder.blockSignals(False)       # várias imagens → pasta numerada por padrão
         if self.files:
             shown = [Path(path).name for path in self.files[:2]]
@@ -3712,6 +3725,7 @@ class FeaturePanel(QMainWindow):
     # execução e fila
     # ------------------------------------------------------------------
     def run_selected(self):
+        devlog.log('executar', ferramenta=self.selected_tool or self.operation.currentData(), arquivos=len(self.files))
         if self.selected_tool in formtools.BY_TARGET:
             self._run_form(formtools.BY_TARGET[self.selected_tool]); return
         target = self.selected_tool or self.operation.currentData()

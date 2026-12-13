@@ -1,5 +1,6 @@
 """Tray-resident Windows UI with a Shift-triggered Explorer radial menu."""
 from __future__ import annotations
+import dataclasses
 import os
 import subprocess
 import sys
@@ -19,11 +20,13 @@ from radial_menu import RadialAction, RadialMenu, actions_for_file, actions_for_
 from runner import Cancelled, run_job, take_notes
 from windows_bridge import key_is_down, selected_paths_from_explorer, shift_is_down
 from global_hotkey import GlobalHotkey, parse_hotkey
-from settings import Settings, load_settings, save_settings
+from settings import Settings, default_settings_path, load_settings, save_settings
 from ipc import PathServer
 from file_actions import format_path_lines, terminal_directory, validate_selection
 from shelf import FileShelf
 import appicon
+import devlog
+import devlog_qt
 import formtools
 import movefiles
 from update_ui import UpdateController
@@ -115,6 +118,7 @@ class JobController(QObject):
         self.last_report: list[str] = []
 
     def notify(self, title: str, message: str):
+        devlog.log('aviso', titulo=title, mensagem=message)
         if self.tray and self.tray.isVisible():
             self.tray.showMessage(title, message, QSystemTrayIcon.MessageIcon.Information, 5000)
         elif self.panel:
@@ -122,6 +126,7 @@ class JobController(QObject):
 
     def start_job(self, paths: list[str], target: str, options: dict | None = None):
         options = dict(options or {})
+        devlog.log('job_pedido', funcao=target, caminhos=list(paths), opcoes=options)
         if target not in OPERATIONS:
             self.notify('Arquivo Local', 'Operação desconhecida; job não enfileirado.')
             return False
@@ -206,6 +211,8 @@ class JobController(QObject):
         if self.worker is not None or not self.pending_jobs:
             return
         self.active_job = self.pending_jobs.popleft()
+        self._job_started = time.monotonic()
+        devlog.log('job_inicio', funcao=self.active_job['target'], caminhos=self.active_job['paths'], fila=len(self.pending_jobs))
         self.worker = ConversionTask(self.active_job['paths'], self.active_job['target'], self.active_job['options'])
         self.worker.completed.connect(self._on_worker_result)
         self.worker.finished.connect(self._on_worker_stopped)
@@ -217,6 +224,8 @@ class JobController(QObject):
         if job is None:
             return
         paths, target = job['paths'], job['target']
+        devlog.log('job_fim', funcao=target, sucesso=bool(success), mensagem=message, saidas=outputs,
+                   segundos=round(time.monotonic() - getattr(self, '_job_started', time.monotonic()), 3))
         try:
             self.last_report = loss_report(paths, target, job.get('options')) if success else []
         except Exception:
@@ -296,6 +305,8 @@ class TrayApplication:
         self._middle_was_down = False
         self.tray = self._create_tray()
         self.controller.tray = self.tray
+        if self.settings.dev_mode:
+            self.start_dev_mode()                 # o modo fica ligado entre aberturas até o usuário desligar
         self.move_done = _MoveDone()
         self.move_done.finished.connect(lambda message: self.controller.notify('Arquivo Local', message))
 
@@ -356,7 +367,7 @@ class TrayApplication:
                 ok = False
                 message = f'Não foi possível registrar {normalized} (outro aplicativo pode estar usando); o atalho {self.global_hotkey.hotkey} continua valendo.'
                 normalized = self.global_hotkey.hotkey
-        self.settings = Settings(hotkey=normalized, middle_click=bool(middle_click), notify_done=self.settings.notify_done).validated()
+        self.settings = dataclasses.replace(self.settings, hotkey=normalized, middle_click=bool(middle_click)).validated()
         if not save_settings(self.settings):
             ok = False
             message = 'As preferências valem nesta sessão, mas não foi possível gravá-las no disco.'
@@ -365,9 +376,46 @@ class TrayApplication:
 
     def set_notify_done(self, enabled: bool) -> bool:
         """Liga/desliga o aviso na bandeja ao concluir uma conversão (valeu já; devolve False se não gravou no disco)."""
-        self.settings = Settings(hotkey=self.settings.hotkey, middle_click=self.settings.middle_click, notify_done=bool(enabled)).validated()
+        self.settings = dataclasses.replace(self.settings, notify_done=bool(enabled)).validated()
         self.controller.notify_on_success = self.settings.notify_done
         return save_settings(self.settings)
+
+    # ----- Modo de Desenvolvedor -----
+    @staticmethod
+    def dev_folder() -> Path:
+        return default_settings_path().parent / 'devlog'
+
+    def start_dev_mode(self) -> bool:
+        """Liga o registro (devlog) e a captura de cliques/mensagens do Qt; mostra o indicador. Devolve False se não conseguiu."""
+        try:
+            devlog.enable(self.dev_folder(), atalho=self.settings.hotkey, botao_do_meio=self.settings.middle_click, bandeja=bool(self.tray))
+        except (OSError, RuntimeError) as error:
+            self.controller.notify('Arquivo Local', 'Não foi possível ligar o Modo de Desenvolvedor: ' + str(error)[:160])
+            return False
+        devlog_qt.install(self.app)
+        self._show_dev_indicator(True)
+        return True
+
+    def stop_dev_mode(self, reason: str = 'desligado pelo usuário') -> None:
+        devlog_qt.uninstall(self.app)
+        devlog.disable(reason)
+        self._show_dev_indicator(False)
+
+    def set_dev_mode(self, enabled: bool) -> bool:
+        """Liga/desliga o Modo de Desenvolvedor e grava a preferência (fica valendo nas próximas aberturas). False se falhou."""
+        if enabled:
+            if not self.start_dev_mode():
+                return False
+            devlog.log('modo', acao='ligado pelo usuário')
+        else:
+            self.stop_dev_mode()
+        self.settings = dataclasses.replace(self.settings, dev_mode=bool(enabled)).validated()
+        return save_settings(self.settings)
+
+    def _show_dev_indicator(self, on: bool) -> None:
+        self.panel.set_dev_indicator(on)
+        if self.tray:
+            self.tray.setToolTip('Arquivo Local — MODO DE DESENVOLVEDOR LIGADO (registrando)' if on else 'Arquivo Local')
 
     def open_settings(self):
         from settings_dialog import SettingsDialog
@@ -462,6 +510,7 @@ class TrayApplication:
             on_drop=lambda dropped, action: self.handle_global_action(self._valid_drop(dropped) or paths, action),
         )
         self.radial_mode = 'global'
+        devlog.log('roda', modo='global', acao='aberta', arquivos=list(paths))
         self.radial.show_at_cursor()
 
     def move_selection(self, paths: list[str]):
@@ -486,6 +535,7 @@ class TrayApplication:
         threading.Thread(target=work, name='mover-arquivos').start()
 
     def handle_global_action(self, paths: list[str], action: RadialAction):
+        devlog.log('roda', modo='global', acao=action.target, arquivos=len(paths))
         try:
             checked = validate_selection(paths)
             tool_targets = {action_id: spec.target for action_id, spec in tool_registry.BY_ACTION.items()}
@@ -598,6 +648,7 @@ class TrayApplication:
         self.radial = RadialMenu(path, actions, lambda action: self.handle_radial_action(path, action),
                                  context=self._context_text([path]), on_drop=lambda dropped, action: self.handle_dropped_on_quick_wheel(dropped, path, action))
         self.radial_mode = 'quick'
+        devlog.log('roda', modo='rápida', acao='aberta', arquivos=[path])
         self.radial.show_at_cursor()
 
     @staticmethod
@@ -626,6 +677,7 @@ class TrayApplication:
             self.handle_radial_action(paths[0], action)
 
     def handle_radial_action(self, path: str, action: RadialAction):
+        devlog.log('roda', modo='rápida', acao=action.target, arquivos=[path])
         if action.target.startswith('__capability_'):
             key = action.target.removeprefix('__capability_')
             _available, reason = self.controller.capabilities.get(key, (False, 'Capacidade não verificada.'))
@@ -653,6 +705,9 @@ class TrayApplication:
         self.panel.close()
         if self.tray:
             self.tray.hide()
+        if devlog.is_enabled():
+            devlog_qt.uninstall(self.app)
+            devlog.disable('app encerrado normalmente')
         self.app.quit()
 
 

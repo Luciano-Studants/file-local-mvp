@@ -120,3 +120,4 @@ Status: **candidatura ainda não feita**; hoje as versões **não** são assinad
 - **Equipe:** mantenedor, revisor e aprovador de cada assinatura: [@Luciano-Studants](https://github.com/Luciano-Studants) (projeto de uma pessoa; MFA obrigatório).
 - **Só se assina** o que o CI público constrói a partir da tag; cada assinatura exige aprovação manual.
 - **Privacidade:** nada dos seus arquivos sai do computador. A única conexão de rede é a consulta de versões ao GitHub (a cada 4 dias, desligável em Configuração), sem enviar dados pessoais.
+- **Modo de Desenvolvedor** (Configuração → «Desenvolvedor», desligado por padrão): para períodos de teste, registra só neste computador ações, erros e falhas (nunca senhas) e gera um relatório `.md` pelo botão «Registrar Log em .Md».
