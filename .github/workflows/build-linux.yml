@@ -3,9 +3,11 @@ name: Build Linux
 # Gera o AppImage (x86_64). Manual: aba Actions → «Build Linux» → Run workflow. Ubuntu 22.04 de propósito: glibc mais antiga = roda em mais distribuições.
 on:
   workflow_dispatch:
+  push:
+    tags: ['v*']          # junto com o «Build Windows»: o AppImage entra na mesma release (rascunho)
 
 permissions:
-  contents: read
+  contents: write         # só para anexar o AppImage à release (rascunho) quando a tag v* é enviada
 
 jobs:
   appimage:
@@ -42,6 +44,17 @@ jobs:
           python smoke_package_linux.py dist/Arquivo-Local-*-x86_64.AppImage
       - name: Tamanho
         run: ls -lh dist/*.AppImage && du -sh dist/ArquivoLocal && du -sh dist/ArquivoLocal/_internal/* | sort -rh | head -15
+      - name: Anexar o AppImage à release (rascunho criada pelo «Build Windows»)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          for i in $(seq 1 90); do gh release view "$TAG" >/dev/null 2>&1 && break; echo "Esperando a release $TAG ($i/90)..."; sleep 60; done
+          gh release view "$TAG" >/dev/null
+          mkdir -p dist/extras
+          for f in ffmpeg-origem/*; do [ -f "$f" ] && cp "$f" "dist/extras/linux-$(basename "$f")"; done
+          gh release upload "$TAG" dist/*.AppImage dist/*.AppImage.sha256 dist/extras/* --clobber
       - uses: actions/upload-artifact@v4
         with:
           name: arquivo-local-linux

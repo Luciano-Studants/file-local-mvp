@@ -1,8 +1,8 @@
-# Arquivo Local — 0.9.71-phase2-dev
+# Arquivo Local — 1.0.0
 
-Utilitário desktop experimental, local e Windows-only, baseado educacionalmente na edição Desktop do Open Tangerine. O projeto é independente e não usa logotipos da ferramenta de referência. Licença GPL-3.0-only; consulte `LICENSE`, `NOTICE` e `THIRD_PARTY_NOTICES.md`. A identidade visual segue um design system quente: rodas em vidro pêssego com fatia ativa laranja, chips, sliders e amostras de cor.
+Conversor e caixa de ferramentas de arquivos que roda **offline**, no seu computador (Windows 10/11 e Linux), baseado educacionalmente na edição Desktop do Open Tangerine. O projeto é independente e não usa logotipos da ferramenta de referência. Licença GPL-3.0-only; consulte `LICENSE`, `NOTICE` e `THIRD_PARTY_NOTICES.md`. A identidade visual segue um design system quente: rodas em vidro pêssego com fatia ativa laranja, chips, sliders e amostras de cor.
 
-> **Estado:** código-fonte experimental. O desenvolvimento e os testes automatizados foram realizados no Sandbox Linux; integração real Windows 10 Pro 22H2, compilação PyInstaller, Defender e SmartScreen continuam sem validação. A meta de distribuição online gratuita para Windows 10 é futura, não uma release pública.
+> **Estado (1.0.0):** projeto de estudo e teste, de código aberto (GPL-3.0-only). Windows: `Setup.exe` (instala só para o usuário, sem administrador) ou ZIP portátil; Linux: AppImage. O sistema é **fechado**: FFmpeg, Tesseract (OCR) e LibreOffice vão dentro do pacote, sem nada para instalar. Testado pelo autor no Windows (suíte completa, categorias e instalador); o AppImage só passou nos testes automáticos do CI, **não foi testado numa máquina Linux real**. O `Setup.exe` não tem assinatura de código, então o SmartScreen do Windows pode avisar «editor desconhecido». O app consulta o GitHub Releases no máximo a cada 4 dias para avisar de versão nova (desligável em Configurações); é a única conexão de rede, e as conversões nunca usam a internet. Revisão jurídica das licenças: `docs/REVISAO-JURIDICA-1-0.md`.
 
 > **Desenvolvimento:** veja `CLAUDE.md` (regras e comandos) e `docs/FLUXO-DE-TRABALHO.md` (Git, CI e como testar na sua máquina: `.\dev.ps1 setup`, `.\dev.ps1 run`, `.\dev.ps1 test`).
 

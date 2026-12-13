@@ -13,7 +13,7 @@ class VersionTests(unittest.TestCase):
     def test_release_and_readme_match_engine(self):
         for name in ('RELEASE.md', 'README.md'):
             first = (ROOT / name).read_text(encoding='utf-8-sig').splitlines()[0]
-            found = re.search(r'\d+\.\d+\.\d+-[\w-]+', first)
+            found = re.search(r'\d+\.\d+\.\d+(?:-[\w-]+)?', first)
             self.assertIsNotNone(found, name)
             self.assertEqual(found.group(0), VERSION, name)
 

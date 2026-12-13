@@ -665,6 +665,15 @@ def _hide_frozen_console():
             pass
 
 
+def show_when_no_tray(controller, app) -> bool:
+    """Sem bandeja do sistema (ex.: GNOME no Linux) o programa ficaria invisível: abre o painel e passa a sair ao fechá-lo."""
+    if controller.tray is not None:
+        return False
+    app.setQuitOnLastWindowClosed(True)
+    controller.show_panel()
+    return True
+
+
 def send_to_paths(argv: list[str]) -> list[str]:
     """Caminhos que vêm depois de `--send-to` (um por argumento; o menu de contexto passa um por processo)."""
     if '--send-to' not in argv:
@@ -704,6 +713,8 @@ def main() -> int:
         controller = TrayApplication(app)
         if forwarded:
             QTimer.singleShot(0, lambda: controller.ipc.feed(forwarded))
+        elif not show_when_no_tray(controller, app):
+            pass
         return app.exec()
     finally:
         instance_lock.unlock()
