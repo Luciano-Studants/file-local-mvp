@@ -23,6 +23,14 @@ if not sys.platform.startswith('linux'):
 HIDDEN = ['vector_qt', 'vector_resvg', 'pillow_heif', 'PySide6.QtSvg', 'ocr', 'illustrator', 'metafile', 'bgremove', 'winjob', 'pdfinfo', 'pdfcompress',
           'pdfstamp', 'pdfredact', 'pdfform', 'cryptography', 'pdf_stage', 'page_organizer', 'onnxruntime', 'pypdfium2', 'subtitles', 'archives', 'documents',
           'spreadsheets', 'epub', 'slides', 'office', 'video', 'movefiles', 'updater', 'update_ui', 'pptx', 'openpyxl']
+# Tipos que aparecem em «Abrir com…» do gerenciador de arquivos (o app recebe os caminhos por --send-to).
+DESKTOP_MIME = ';'.join([
+    'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp', 'image/tiff', 'image/svg+xml', 'image/heif', 'image/heic', 'image/avif',
+    'application/pdf', 'audio/mpeg', 'audio/flac', 'audio/ogg', 'audio/x-wav', 'audio/mp4', 'audio/x-opus+ogg', 'video/mp4', 'video/x-matroska',
+    'video/webm', 'video/quicktime', 'application/zip', 'application/x-tar', 'application/gzip', 'application/epub+zip',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    'application/vnd.openxmlformats-officedocument.presentationml.presentation', 'application/vnd.oasis.opendocument.text',
+    'application/vnd.oasis.opendocument.spreadsheet', 'application/vnd.oasis.opendocument.presentation', 'application/x-subrip', 'text/vtt']) + ';'
 COLLECT = ['pypdf', 'resvg_py', 'pillow_heif', 'pypdfium2', 'pypdfium2_raw', 'onnxruntime', 'numpy']
 
 has_ffmpeg = (root / 'ffmpeg' / 'bin' / 'ffmpeg').is_file() or (root / 'ffmpeg' / 'ffmpeg').is_file()
@@ -89,7 +97,8 @@ run.write_text('#!/bin/sh\n# Só comandos internos do shell (nada de readlink/di
 run.chmod(0o755)
 (appdir / 'arquivo-local.desktop').write_text(
     '[Desktop Entry]\nType=Application\nName=Arquivo Local\nName[pt_BR]=Arquivo Local\nComment=Conversor e ferramentas de arquivos, offline\n'
-    'Comment[pt_BR]=Conversor e ferramentas de arquivos, offline\nExec=ArquivoLocal %F\nIcon=arquivo-local\nCategories=Utility;\nTerminal=false\n', encoding='utf-8')
+    'Comment[pt_BR]=Conversor e ferramentas de arquivos, offline\nExec=ArquivoLocal --send-to %F\nIcon=arquivo-local\nCategories=Utility;\nTerminal=false\n'
+    f'MimeType={DESKTOP_MIME}\n', encoding='utf-8')
 from PIL import Image, ImageDraw
 icon = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
 draw = ImageDraw.Draw(icon)

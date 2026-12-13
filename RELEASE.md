@@ -1,3 +1,14 @@
+# Arquivo Local 1.0.0 — Primeira versão estável
+
+## Novidades da 1.0.0
+- **Pacotes:** `Setup.exe` e ZIP para Windows 10/11 (x64) e AppImage para Linux (x86_64), todos com **FFmpeg (LGPL), Tesseract e LibreOffice dentro**: nada para instalar além do app.
+- **Atualização pelo próprio app:** consulta o GitHub Releases a cada 4 dias (desligável), confere assinatura Ed25519 do manifesto e o SHA-256 do instalador, e só baixa/instala se você aceitar.
+- **Rotina de verificação:** o CI roda sozinho a cada ~4 dias (testes, pip-audit, licenças) e abre uma issue se falhar.
+- **Legal e proveniência:** LibreOffice fixado em 26.8.3 (SHA-256); build e código-fonte do FFmpeg anexados à release; inventário de licenças em `docs/REVISAO-JURIDICA-1-0.md`.
+- **Linux:** sem bandeja do sistema (ex.: GNOME), o painel abre sozinho; «Abrir com…» do gerenciador de arquivos funciona (tipos MIME no `.desktop`).
+- Correções desta fase: abertura do app (0.9.63), seletores no tema do sistema e campos de tempo em segundos/minutos (0.9.61), tamanho do pacote (instalado 1,19 GB; Setup ~300 MB; AppImage ~435 MB).
+- **Limites conhecidos:** AppImage nunca testado em Linux real; `Setup.exe` sem assinatura de código; HEIC usa o x265 do `pillow-heif` e AAC/MP3 têm questões de patente (ver revisão jurídica); remoção de fundo usa pesos U²-Net treinados em dados de termos não revistos.
+
 # Arquivo Local 0.9.71-phase2-dev — Build e fonte do FFmpeg guardados na release
 
 ## Novidades da 0.9.71

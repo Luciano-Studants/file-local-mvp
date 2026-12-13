@@ -88,6 +88,12 @@ class AppImageKitTests(unittest.TestCase):
         self.assertIn('ffmpeg-origem', (ROOT / '.github' / 'workflows' / 'build-windows.yml').read_text('utf-8'))
         self.assertIn('/ffmpeg-origem/', (ROOT / '.gitignore').read_text('utf-8').split())
 
+    def test_desktop_entry_opens_files_from_the_file_manager(self):
+        self.assertIn('Exec=ArquivoLocal --send-to %F', self.linux)
+        self.assertIn("f'MimeType={DESKTOP_MIME}", self.linux)
+        for mime in ('application/pdf', 'image/png', 'audio/mpeg', 'video/mp4', 'application/zip'):
+            self.assertIn(f"'{mime}'", self.linux)
+
     def test_ignored_external_folders(self):
         ignored = (ROOT / '.gitignore').read_text('utf-8').split()
         for folder in ('/ffmpeg/', '/libreoffice/', '/tesseract/'):
