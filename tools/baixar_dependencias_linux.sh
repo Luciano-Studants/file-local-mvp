@@ -21,4 +21,17 @@ cp -a "$src/bin" "$src/lib" ffmpeg/
 rm -f ffmpeg/bin/ffplay
 cp -a "$src"/LICENSE* "$src"/COPYING* "$src"/README* ffmpeg/ 2>/dev/null || true
 printf 'url: %s/%s\nsha256: %s\ndata: %s\n%s\n' "$base" "$name" "$actual" "$(date -Is)" "$(echo "$banner" | head -1)" > ffmpeg/ORIGEM.txt
-echo "FFmpeg instalado em $(pwd)/ffmpeg"
+# Para a release (LGPL): guarda o build exato e o código-fonte correspondente (commit ou tag lido da linha de versão) em ffmpeg-origem/.
+rm -rf ffmpeg-origem; mkdir ffmpeg-origem
+cp "$tmp/$name" "ffmpeg-origem/ffmpeg-build-${actual:0:12}.tar.xz"
+first="$(echo "$banner" | head -1)"
+ref="$(echo "$first" | grep -oE -- '-g[0-9a-f]{7,40}' | head -1 | cut -c3- || true)"
+if [ -z "$ref" ]; then ver="$(echo "$first" | grep -oE 'ffmpeg version n?[0-9]+\.[0-9]+(\.[0-9]+)?' | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' || true)"; [ -n "$ver" ] && ref="refs/tags/n$ver"; fi
+if [ -n "$ref" ]; then
+  safe="$(echo "$ref" | tr '/' '_')"
+  curl -fsSL -o "ffmpeg-origem/ffmpeg-fonte-$safe.tar.gz" "https://github.com/FFmpeg/FFmpeg/archive/$ref.tar.gz"
+else
+  echo "AVISO: não consegui ler o commit/versão do FFmpeg em «$first»; o código-fonte NÃO foi baixado."
+fi
+printf 'build: %s\nzip original: %s\nfonte: https://github.com/FFmpeg/FFmpeg/archive/%s.tar.gz\n%s\n' "$first" "$actual" "$ref" "$(echo "$banner" | grep '^configuration:' | head -1)" > ffmpeg-origem/ffmpeg-LEIA-ME.txt
+echo "FFmpeg instalado em $(pwd)/ffmpeg (origem e fonte em ffmpeg-origem/)"

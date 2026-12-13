@@ -79,6 +79,15 @@ class AppImageKitTests(unittest.TestCase):
         self.assertIn("licenses / 'LibreOffice'", self.linux)
         self.assertIn('dpkg -S', (ROOT / 'tools' / 'preparar_tesseract_linux.sh').read_text('utf-8'))
 
+    def test_ffmpeg_build_and_source_are_kept_for_the_release(self):
+        windows = (ROOT / 'tools' / 'baixar_dependencias.ps1').read_text('utf-8-sig')
+        linux = (ROOT / 'tools' / 'baixar_dependencias_linux.sh').read_text('utf-8')
+        for script in (windows, linux):
+            self.assertIn('ffmpeg-origem', script)
+            self.assertIn('github.com/FFmpeg/FFmpeg/archive', script)
+        self.assertIn('ffmpeg-origem', (ROOT / '.github' / 'workflows' / 'build-windows.yml').read_text('utf-8'))
+        self.assertIn('/ffmpeg-origem/', (ROOT / '.gitignore').read_text('utf-8').split())
+
     def test_ignored_external_folders(self):
         ignored = (ROOT / '.gitignore').read_text('utf-8').split()
         for folder in ('/ffmpeg/', '/libreoffice/', '/tesseract/'):

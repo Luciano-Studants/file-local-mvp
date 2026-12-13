@@ -56,7 +56,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --notes-file RELEASE.md (Get-ChildItem dist\*-Setup.exe, dist\*.zip, dist\*.sha256, dist\manifest.json, dist\manifest.json.sig).FullName
+          gh release create "${{ github.ref_name }}" --draft --title "${{ github.ref_name }}" --notes-file RELEASE.md (Get-ChildItem dist\*-Setup.exe, dist\*.zip, dist\*.sha256, dist\manifest.json, dist\manifest.json.sig, ffmpeg-origem\*).FullName
       - name: Guardar os arquivos gerados
         if: always()
         uses: actions/upload-artifact@v4
@@ -67,5 +67,6 @@ jobs:
             dist/*.exe
             dist/relatorio-qualidade
             ffmpeg/ORIGEM.txt
+            ffmpeg-origem/*
             libreoffice/ORIGEM.txt
           if-no-files-found: warn

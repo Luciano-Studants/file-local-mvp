@@ -49,6 +49,7 @@ jobs:
             dist/*.AppImage
             dist/*.sha256
             ffmpeg/ORIGEM.txt
+            ffmpeg-origem/*
             libreoffice/ORIGEM.txt
             tesseract/ORIGEM.txt
           if-no-files-found: error
