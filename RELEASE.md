@@ -1,3 +1,10 @@
+# Arquivo Local 1.0.2 — Painel renovado
+
+## Novidades da 1.0.2
+- **Tela inicial nova:** as **dez categorias** aparecem como cartões (ícone, nome e uma frase do que fazem), em vez dos dois cartões antigos. O texto que dizia que as demais categorias estavam «desativadas até serem implementadas» foi removido: estava desatualizado desde a 1.0.0.
+- **Cabeçalho:** o logo do app ao lado do nome e «Abrir arquivo» como botão principal (laranja).
+- Área tracejada «Arraste arquivos para cá» e cartões com foco visível pelo teclado e descrição para leitores de tela.
+
 # Arquivo Local 1.0.1 — Ícone novo
 
 ## Novidades da 1.0.1
