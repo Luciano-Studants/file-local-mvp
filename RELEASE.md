@@ -1,25 +1,11 @@
-# Arquivo Local 1.0.3 — Configuração completa
+# Arquivo Local 1.1.0 — Cara nova, Configuração completa e instalador menos assustador
 
-## Novidades da 1.0.3
-- O botão **Atalhos** virou **Configuração** (e o item da bandeja também), com quatro abas:
-  - **Atalhos:** o que já existia (atalho global, Shift + botão do meio, menu de contexto do Explorer).
-  - **Geral:** **iniciar com o Windows** (liga/desliga na hora, só no seu usuário, sem administrador) e **avisar na bandeja quando uma conversão terminar** (erros e cancelamentos sempre avisam).
-  - **Atualizações:** liga/desliga a verificação automática (a cada 4 dias), «Verificar agora» e a data da última verificação. O item da bandeja continua igual e acompanha.
-  - **Sobre:** versão e licença, **Copiar diagnóstico** (versões, programas embutidos e preferências, sem senhas nem nomes de arquivos; sua pasta pessoal aparece como «~») e **Abrir pasta de dados**.
-
-# Arquivo Local 1.0.2 — Painel renovado
-
-## Novidades da 1.0.2
-- **Tela inicial nova:** as **dez categorias** aparecem como cartões (ícone, nome e uma frase do que fazem), em vez dos dois cartões antigos. O texto que dizia que as demais categorias estavam «desativadas até serem implementadas» foi removido: estava desatualizado desde a 1.0.0.
-- **Cabeçalho:** o logo do app ao lado do nome e «Abrir arquivo» como botão principal (laranja).
-- Área tracejada «Arraste arquivos para cá» e cartões com foco visível pelo teclado e descrição para leitores de tela.
-
-# Arquivo Local 1.0.1 — Ícone novo
-
-## Novidades da 1.0.1
-- **Ícone próprio** (desenho original: chapa laranja com pilha de folhas e o ponto de «arquivo.local»): aparece na janela, na barra de tarefas, na bandeja, no `ArquivoLocal.exe`, no instalador/desinstalador e no AppImage. Antes o `.exe` não tinha ícone (por isso o ícone genérico no Menu Iniciar) e o AppImage usava um provisório azul.
-- Cada tamanho do `.ico` (16 a 256 px) é desenhado separadamente, para continuar legível pequeno. Os arquivos ficam em `assets/icone/` e são gerados por `python tools/gerar_icone.py`.
-- O app agora informa ao Windows o seu identificador (AppUserModelID), para a barra de tarefas agrupar as janelas e usar o ícone certo.
+## Novidades da 1.1.0
+- **Ícone próprio** (desenho original: chapa laranja com pilha de folhas e o ponto de «arquivo.local») na janela, na barra de tarefas, na bandeja, no `ArquivoLocal.exe`, no instalador/desinstalador e no AppImage. Antes o `.exe` não tinha ícone. O app também informa ao Windows o seu identificador, para a barra de tarefas agrupar as janelas.
+- **Painel renovado:** a tela inicial mostra as **dez categorias** em cartões (ícone, nome e o que fazem), com área de arrastar arquivos; o texto antigo que dizia «as demais estão desativadas» saiu. Logo no cabeçalho e «Abrir arquivo» como botão principal.
+- **Configuração** (antes «Atalhos»), com quatro abas: **Atalhos** (como antes), **Geral** (iniciar com o Windows e avisar na bandeja quando uma conversão terminar), **Atualizações** (liga/desliga, verificar agora, última verificação) e **Sobre** (versão, copiar diagnóstico sem senhas nem nomes de arquivos, abrir a pasta de dados).
+- **Menos alarme do Windows:** `ArquivoLocal.exe` e `Setup.exe` agora têm nome, versão e descrição nas propriedades; o PyInstaller roda sem UPX; a release traz o `.sha256` do instalador. A assinatura de código (que de fato remove o aviso do SmartScreen) está **preparada no workflow, mas desligada** até haver conta no SignPath: veja `docs/ASSINATURA-DE-CODIGO.md`.
+- **Limites conhecidos:** o `Setup.exe` continua **sem assinatura** (o aviso do SmartScreen pode aparecer; confira o SHA-256); AppImage nunca testado em Linux real; HEIC usa o x265 do `pillow-heif` e AAC/MP3 têm questões de patente (ver `docs/REVISAO-JURIDICA-1-0.md`).
 
 # Arquivo Local 1.0.0 — Primeira versão estável
 

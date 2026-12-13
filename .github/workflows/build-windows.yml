@@ -42,6 +42,35 @@ jobs:
       - name: Relatório de tamanho do pacote
         if: always()
         run: powershell -ExecutionPolicy Bypass -File tools\relatorio_tamanho.ps1
+      # Assinatura de código (Authenticode) do Setup.exe pelo SignPath Foundation. SÓ roda quando existir a variável de repositório
+      # SIGNPATH_ORGANIZATION_ID (Settings → Secrets and variables → Actions → Variables) e o segredo SIGNPATH_API_TOKEN.
+      # Passo a passo e condições: docs/ASSINATURA-DE-CODIGO.md. Fica ANTES do manifesto: o SHA-256 do instalador assinado é o que vale.
+      - name: Assinar o Setup.exe (SignPath) — guardar o não assinado
+        id: setup-nao-assinado
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: setup-nao-assinado
+          path: dist/*-Setup.exe
+      - name: Assinar o Setup.exe (SignPath) — pedir a assinatura
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        uses: signpath/github-action-submit-signing-request@v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG || 'arquivo-local' }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG || 'release-signing' }}
+          github-artifact-id: ${{ steps.setup-nao-assinado.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/assinado
+      - name: Assinar o Setup.exe (SignPath) — trocar pelo assinado e conferir
+        if: startsWith(github.ref, 'refs/tags/v') && vars.SIGNPATH_ORGANIZATION_ID != ''
+        shell: powershell
+        run: |
+          $assinado = Get-ChildItem dist\assinado -Filter *-Setup.exe -Recurse | Select-Object -First 1
+          if (-not $assinado) { throw 'O SignPath não devolveu o Setup.exe assinado.' }
+          Copy-Item $assinado.FullName (Join-Path dist $assinado.Name) -Force
+          powershell -ExecutionPolicy Bypass -File tools\verificar_assinatura.ps1 (Join-Path dist $assinado.Name)
       - name: Assinar o manifesto da atualização (só em tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: powershell

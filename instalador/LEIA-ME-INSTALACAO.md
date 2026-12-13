@@ -5,7 +5,7 @@
 ## Para quem vai usar
 1. Baixe `Arquivo-Local-<versão>-Setup.exe` (instalador) **ou** o ZIP portátil `Arquivo-Local-<versão>-Windows-x64.zip` (descompacte onde quiser e abra `ArquivoLocal.exe`).
 2. O instalador **não pede administrador**: instala na sua pasta de programas (`%LOCALAPPDATA%\Programs\Arquivo Local`). Opções (desligadas por padrão): iniciar com o Windows e item no menu de clique direito.
-3. Como o programa ainda não é assinado digitalmente, o Windows SmartScreen pode avisar «O Windows protegeu seu PC». Confira o SHA-256 publicado junto com o arquivo e só então escolha «Mais informações → Executar assim mesmo».
+3. Como o programa ainda não tem assinatura digital, o Windows SmartScreen pode avisar «O Windows protegeu seu PC». Confira o SHA-256 (`Get-FileHash .\Arquivo-Local-<versão>-Setup.exe` no PowerShell; o valor certo está no arquivo `.sha256` da release) e só então escolha «Mais informações → Executar assim mesmo». Detalhes e o plano de assinatura: `docs/ASSINATURA-DE-CODIGO.md`.
 4. Tudo funciona **offline**. O programa nunca envia arquivos; seus originais nunca são alterados nem sobrescritos.
 5. Uso: selecione um arquivo no Explorer e **segure Shift** (conversões rápidas) ou aperte **Shift+F9** (ferramentas do arquivo). A bandeja perto do relógio abre o painel.
 6. Para **ler texto de imagens (OCR)** é preciso o Tesseract: o pacote traz só os idiomas (português e inglês); o programa `tesseract.exe` precisa estar na pasta `tesseract` ao lado do aplicativo ou instalado no Windows (por exemplo, o instalador de UB Mannheim).
