@@ -76,6 +76,8 @@ required = [
     'ArquivoLocal/source/Desktop/instalador/ArquivoLocal.iss',
     'ArquivoLocal/source/Desktop/instalador/build_windows.ps1',
     'ArquivoLocal/source/Desktop/models/u2netp.onnx',
+    'ArquivoLocal/source/Desktop/assets/icone/arquivo-local.ico',
+    'ArquivoLocal/_internal/assets/icone/arquivo-local-256.png',
     'ArquivoLocal/source/Desktop/tessdata/por.traineddata',
     'ArquivoLocal/source/Desktop/tessdata/eng.traineddata',
     'ArquivoLocal/source/Desktop/tessdata/pdf.ttf',

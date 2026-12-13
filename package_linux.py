@@ -50,7 +50,7 @@ for name in COLLECT:
     command += ['--collect-all', name]
 for name in HIDDEN:
     command += ['--hidden-import', name]
-command += ['--collect-data', 'pptx', '--add-data', f'tessdata{os.pathsep}tessdata', '--add-data', f'models{os.pathsep}models', 'app.py']
+command += ['--collect-data', 'pptx', '--add-data', f'tessdata{os.pathsep}tessdata', '--add-data', f'models{os.pathsep}models', '--add-data', f'assets{os.pathsep}assets', 'app.py']
 subprocess.run(command, check=True)
 
 dest = root / 'dist' / 'ArquivoLocal'
@@ -83,7 +83,7 @@ for path in root.glob('*.py'):
     shutil.copyfile(path, source / path.name)
 for name in ('README.md', 'RELEASE.md', 'LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'requirements.txt', 'requirements-dev.txt'):
     shutil.copyfile(root / name, source / name)
-for folder in ('licenses', 'models', 'tessdata', 'tools', 'instalador', 'docs'):
+for folder in ('licenses', 'models', 'tessdata', 'tools', 'instalador', 'docs', 'assets'):
     shutil.copytree(root / folder, source / folder, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
 shutil.copytree(root / 'tests', source / 'tests', dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
 
@@ -99,15 +99,7 @@ run.chmod(0o755)
     '[Desktop Entry]\nType=Application\nName=Arquivo Local\nName[pt_BR]=Arquivo Local\nComment=Conversor e ferramentas de arquivos, offline\n'
     'Comment[pt_BR]=Conversor e ferramentas de arquivos, offline\nExec=ArquivoLocal --send-to %F\nIcon=arquivo-local\nCategories=Utility;\nTerminal=false\n'
     f'MimeType={DESKTOP_MIME}\n', encoding='utf-8')
-from PIL import Image, ImageDraw
-icon = Image.new('RGBA', (256, 256), (0, 0, 0, 0))
-draw = ImageDraw.Draw(icon)
-draw.rounded_rectangle((16, 16, 240, 240), radius=48, fill=(37, 99, 235, 255))
-draw.rounded_rectangle((72, 56, 184, 200), radius=14, fill=(255, 255, 255, 255))
-draw.polygon([(150, 56), (184, 90), (150, 90)], fill=(191, 208, 250, 255))
-for y in (118, 144, 170):
-    draw.rectangle((92, y, 164, y + 8), fill=(37, 99, 235, 255))
-icon.save(appdir / 'arquivo-local.png')
+shutil.copyfile(root / 'assets' / 'icone' / 'arquivo-local-256.png', appdir / 'arquivo-local.png')      # o mesmo ícone do Windows (gerado por tools/gerar_icone.py)
 shutil.copyfile(appdir / 'arquivo-local.png', appdir / '.DirIcon')
 
 tool = os.environ.get('APPIMAGETOOL') or shutil.which('appimagetool')

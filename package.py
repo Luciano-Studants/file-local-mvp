@@ -15,7 +15,7 @@ os.chdir(root)
 if os.name != 'nt':
     raise SystemExit('Execute este script no Windows para gerar o pacote Windows.')
 # OCR (0.9.22): os dados de idioma sempre entram; o programa Tesseract do Windows entra se a pasta «tesseract» (tesseract.exe + DLLs) estiver ao lado deste script.
-data_args = ['--add-data', f'tessdata{os.pathsep}tessdata', '--add-data', f'models{os.pathsep}models']       # models/: u2netp.onnx da remoção de fundo (0.9.25)
+data_args = ['--add-data', f'tessdata{os.pathsep}tessdata', '--add-data', f'models{os.pathsep}models', '--add-data', f'assets{os.pathsep}assets', '--icon', str(root / 'assets' / 'icone' / 'arquivo-local.ico')]       # models/: u2netp.onnx da remoção de fundo (0.9.25)
 has_tesseract = (root / 'tesseract' / 'tesseract.exe').is_file()   # copiado para dentro do pacote depois do PyInstaller (ver abaixo)
 if not has_tesseract:
     print('AVISO: pasta «tesseract» ausente; o pacote sairá sem o programa de OCR (o OCR fica indisponível até instalá-lo).')
@@ -79,6 +79,7 @@ shutil.copyfile(root / 'RELEASE.md', source / 'RELEASE.md')
 shutil.copyfile(root / 'NOTICE', source / 'NOTICE')
 shutil.copyfile(root / 'THIRD_PARTY_NOTICES.md', source / 'THIRD_PARTY_NOTICES.md')
 shutil.copytree(root / 'licenses', source / 'licenses', dirs_exist_ok=True)
+shutil.copytree(root / 'assets', source / 'assets', dirs_exist_ok=True)           # ícone do aplicativo (1.1.0)
 shutil.copytree(root / 'models', source / 'models', dirs_exist_ok=True)           # modelo da remoção de fundo (0.9.25)
 shutil.copytree(root / 'tessdata', source / 'tessdata', dirs_exist_ok=True)      # dados de idioma do OCR (0.9.22)
 shutil.copytree(root / 'tests', source / 'tests', ignore=shutil.ignore_patterns('__pycache__'))

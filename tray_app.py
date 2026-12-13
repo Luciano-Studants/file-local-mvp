@@ -10,7 +10,7 @@ from threading import Event
 from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QThread, QTimer, QUrl, Signal
-from PySide6.QtGui import QAction, QColor, QIcon, QPainter, QPixmap
+from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QApplication, QFileDialog, QMenu, QMessageBox, QSystemTrayIcon
 
 from engine import VERSION, OPERATIONS, COLLAGE_MAX, ConversionError, batch_rename_options, batch_target_ok, create_batch_folder, loss_report
@@ -23,6 +23,7 @@ from settings import Settings, load_settings, save_settings
 from ipc import PathServer
 from file_actions import format_path_lines, terminal_directory, validate_selection
 from shelf import FileShelf
+import appicon
 import formtools
 import movefiles
 from update_ui import UpdateController
@@ -371,17 +372,7 @@ class TrayApplication:
 
     @staticmethod
     def _icon() -> QIcon:
-        pixmap = QPixmap(32, 32)
-        pixmap.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(pixmap)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setBrush(QColor('#ff5a00'))
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.drawEllipse(2, 2, 28, 28)
-        painter.setPen(QColor('#ffffff'))
-        painter.drawText(pixmap.rect(), Qt.AlignmentFlag.AlignCenter, 'A')
-        painter.end()
-        return QIcon(pixmap)
+        return appicon.app_icon()
 
     def _create_tray(self):
         if not QSystemTrayIcon.isSystemTrayAvailable():
@@ -682,8 +673,11 @@ def send_to_paths(argv: list[str]) -> list[str]:
 
 
 def main() -> int:
+    appicon.set_windows_app_id()          # antes de qualquer janela: a barra de tarefas usa o ícone do app
     app = QApplication(sys.argv)
     app.setApplicationName('Arquivo Local')
+    app.setDesktopFileName('arquivo-local')
+    app.setWindowIcon(appicon.app_icon())
     app.setQuitOnLastWindowClosed(False)
     if '--smoke-test' in sys.argv:
         controller = TrayApplication(app)
