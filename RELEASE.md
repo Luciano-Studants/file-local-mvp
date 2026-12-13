@@ -1,3 +1,10 @@
+# Arquivo Local 1.0.1 — Ícone novo
+
+## Novidades da 1.0.1
+- **Ícone próprio** (desenho original: chapa laranja com pilha de folhas e o ponto de «arquivo.local»): aparece na janela, na barra de tarefas, na bandeja, no `ArquivoLocal.exe`, no instalador/desinstalador e no AppImage. Antes o `.exe` não tinha ícone (por isso o ícone genérico no Menu Iniciar) e o AppImage usava um provisório azul.
+- Cada tamanho do `.ico` (16 a 256 px) é desenhado separadamente, para continuar legível pequeno. Os arquivos ficam em `assets/icone/` e são gerados por `python tools/gerar_icone.py`.
+- O app agora informa ao Windows o seu identificador (AppUserModelID), para a barra de tarefas agrupar as janelas e usar o ícone certo.
+
 # Arquivo Local 1.0.0 — Primeira versão estável
 
 ## Novidades da 1.0.0
