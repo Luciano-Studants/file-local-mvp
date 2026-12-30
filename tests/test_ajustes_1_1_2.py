@@ -59,5 +59,13 @@ class DiagnosticoTests(unittest.TestCase):
         self.assertEqual(set(found.values()), {'não instalada'})
 
 
+class ImageMathTests(unittest.TestCase):
+    def test_o_app_nao_usa_imagemath(self):
+        """Justifica o `--ignore-vuln CVE-2026-137940` do pip-audit na CI (falha de ImageMath no Pillow, sem correção publicada)."""
+        root = Path(__file__).resolve().parent.parent
+        users = [p.name for p in root.glob('*.py') if 'ImageMath' in p.read_text(encoding='utf-8', errors='ignore')]
+        self.assertEqual(users, [])
+
+
 if __name__ == '__main__':
     unittest.main()
