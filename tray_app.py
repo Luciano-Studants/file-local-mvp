@@ -275,6 +275,19 @@ class JobController(QObject):
         self.notify('Arquivo Local', 'Cancelamento solicitado; a tarefa atual está sendo interrompida.')
         return True
 
+    def cancel_all(self) -> bool:
+        """Botão «Cancelar»: descarta a fila inteira e interrompe a tarefa atual (um lote de 7 arquivos não exige 7 cliques)."""
+        dropped = self.clear_pending()
+        if not self.worker or not self.worker.isRunning():
+            if dropped:
+                self.notify('Arquivo Local', f'{dropped} tarefa(s) da fila descartada(s).')
+            return bool(dropped)
+        self.worker.request_cancel()
+        extra = f' e {dropped} tarefa(s) da fila descartada(s)' if dropped else ''
+        self.notify('Arquivo Local', f'Cancelamento solicitado; a tarefa atual está sendo interrompida{extra}.')
+        devlog.log('cancelar_tudo', descartadas=dropped)
+        return True
+
     def clear_pending(self) -> int:
         count = len(self.pending_jobs)
         self.pending_jobs.clear()
@@ -305,6 +318,12 @@ class TrayApplication:
         self._middle_was_down = False
         self.tray = self._create_tray()
         self.controller.tray = self.tray
+        self._heartbeat = QTimer()                         # sinal de vida do log (Modo de Desenvolvedor), a cada minuto
+        self._heartbeat.setInterval(60_000)
+        self._heartbeat.timeout.connect(devlog.heartbeat)
+        self.app.aboutToQuit.connect(self._on_system_end)
+        if hasattr(self.app, 'commitDataRequest'):
+            self.app.commitDataRequest.connect(self._on_system_end)
         if self.settings.dev_mode:
             self.start_dev_mode()                 # o modo fica ligado entre aberturas até o usuário desligar
         self.move_done = _MoveDone()
@@ -394,9 +413,17 @@ class TrayApplication:
             return False
         devlog_qt.install(self.app)
         self._show_dev_indicator(True)
+        self._heartbeat.start()
         return True
 
+    def _on_system_end(self, *_args) -> None:
+        """Windows desligando, reiniciando ou saindo da conta (ou qualquer saída sem o menu da bandeja): fim de sessão normal, não queda."""
+        if devlog.is_enabled():
+            devlog_qt.uninstall(self.app)
+            devlog.disable('encerrado pelo sistema (desligar, reiniciar, sair da conta ou fechar o app por fora)')
+
     def stop_dev_mode(self, reason: str = 'desligado pelo usuário') -> None:
+        self._heartbeat.stop()
         devlog_qt.uninstall(self.app)
         devlog.disable(reason)
         self._show_dev_indicator(False)

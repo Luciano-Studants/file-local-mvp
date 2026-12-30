@@ -149,7 +149,7 @@ class HeicTests(unittest.TestCase):
 
     def test_oversized_heic_is_refused_before_decoding(self):
         source = self.make_heic()
-        with patch.object(engine, 'MAX_PIXELS', 100):
+        with patch.object(engine, 'MAX_INPUT_PIXELS', 100):
             with self.assertRaises(ConversionError): open_image(source)
 
     def test_corrupt_file_is_a_clear_error(self):

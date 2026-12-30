@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -15,6 +16,7 @@ os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen')
 
 from PIL import Image
 
+import engine
 from engine import ConversionError, collage_columns_for, collage_layout, convert, jpeg_bytes, loss_report, source_file
 from fixtures_icc import srgb_profile_bytes, swapped_primaries_profile_bytes
 
@@ -433,12 +435,28 @@ class LossReportTests(FixtureCase):
 
 
 class LimitsAndSafetyTests(FixtureCase):
-    def test_images_over_40_megapixels_are_rejected_without_output(self):
+    def test_images_over_the_input_limit_are_rejected_without_output(self):
         path = self.root / 'huge.png'
         Image.new('L', (6001, 6700), 0).save(path, optimize=False, compress_level=1)
-        with self.assertRaisesRegex(ConversionError, '40 megapixels'):
-            convert({'paths': [str(path)], 'target': 'PNG'})
+        with patch.object(engine, 'MAX_INPUT_PIXELS', 30_000_000):
+            with self.assertRaisesRegex(ConversionError, r'6001 × 6700 px \(40 megapixels\), acima do limite de 30 megapixels'):
+                convert({'paths': [str(path)], 'target': 'PNG'})
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ['huge.png'])
+
+    def test_images_between_40_and_120_megapixels_are_now_converted(self):
+        path = self.root / 'poster.png'
+        Image.new('L', (6001, 6700), 0).save(path, optimize=False, compress_level=1)
+        with patch.object(engine, 'available_memory', return_value=64 * 2**30):
+            result = convert({'paths': [str(path)], 'target': 'PNG'})
+        self.assertTrue(Path(result[0]).exists())
+
+    def test_big_image_without_free_memory_gets_a_clear_message(self):
+        path = self.root / 'poster2.png'
+        Image.new('L', (6001, 6700), 0).save(path, optimize=False, compress_level=1)
+        with patch.object(engine, 'available_memory', return_value=256 * 2**20):
+            with self.assertRaisesRegex(ConversionError, 'pouca memória livre'):
+                convert({'paths': [str(path)], 'target': 'PNG'})
+        self.assertEqual(sorted(p.name for p in self.root.iterdir()), ['poster2.png'])
 
     def test_files_over_100_mib_are_rejected_before_decoding(self):
         path = self.root / 'big.png'

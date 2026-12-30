@@ -454,6 +454,8 @@ def load(path: Path) -> tuple[list[dict], list[str]]:
     if len(blocks) > MAX_BLOCKS:
         raise DocumentError('O documento tem parágrafos demais.')
     if not blocks:
+        if suffix in ('.html', '.htm'):
+            raise DocumentError('A página não tem texto visível. Sites compilados (React, Vue etc.) montam o texto com JavaScript, que não é executado aqui; abra a página no navegador e salve como PDF ou como «HTML completo».')
         raise DocumentError('O documento não tem texto.')
     return blocks, [note] if note else []
 
