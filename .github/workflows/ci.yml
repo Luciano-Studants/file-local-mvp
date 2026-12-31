@@ -106,7 +106,7 @@ jobs:
       - name: Consistência (pip check)
         run: python -m pip check
       - name: Vulnerabilidades conhecidas (pip-audit)      # bloqueante desde 06/11/2026 (pypdf 6.21.4 zerou as pendências)
-        run: pip-audit -r requirements.txt
+        run: pip-audit -r requirements.txt --ignore-vuln CVE-2026-137940      # Pillow/ImageMath: sem versão corrigida publicada (30/12/2026); o app não usa ImageMath (tests/test_ajustes_1_1_2.py confere). Tirar o --ignore-vuln quando sair a correção
       - name: Licenças (bloqueia AGPL)
         run: |
           pip-licenses --format=markdown --with-urls > licencas.md

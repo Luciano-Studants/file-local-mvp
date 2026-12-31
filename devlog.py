@@ -153,7 +153,7 @@ def _write_state(session: str, clean: bool, started: str) -> None:
     try:
         path = _state['folder'] / STATE
         temp = path.with_suffix('.tmp')
-        temp.write_text(json.dumps({'sessao': session, 'limpa': clean, 'inicio': started}), encoding='utf-8')
+        temp.write_text(json.dumps({'sessao': session, 'limpa': clean, 'inicio': started, 'ultimo': _now()}), encoding='utf-8')
         temp.replace(path)
     except OSError:
         pass
@@ -187,6 +187,7 @@ def enable(folder_path: Path | str | None = None, **info) -> str:
         _open_current()
         _state['session'] = session
         started = _now()
+        _state['started'] = started
         _write_state(session, False, started)
         try:
             _state['fatal'] = open(_state['folder'] / FATAL, 'a', encoding='utf-8')
@@ -196,9 +197,18 @@ def enable(folder_path: Path | str | None = None, **info) -> str:
     log('sessao_inicio', **{**_environment(), **info})
     if isinstance(previous, dict) and previous.get('limpa') is False:
         log('encerramento_inesperado', sessao_anterior=previous.get('sessao'), iniciada_em=previous.get('inicio'),
+            ultimo_sinal=previous.get('ultimo'),
             observacao='o app anterior não chegou a fechar normalmente (queda, desligamento do PC ou encerramento forçado)')
     install_hooks()
     return session
+
+
+def heartbeat() -> None:
+    """Sinal de vida: regrava o estado da sessão com a hora atual, para saber até quando o app esteve ativo se ele cair."""
+    with _lock:
+        if _state['session'] is None:
+            return
+        _write_state(_state['session'], False, _state.get('started') or _now())
 
 
 def disable(reason: str = 'modo desligado') -> None:
@@ -423,7 +433,7 @@ def build_report(events: list[dict], environment: str = '', fatal: str = '', gen
              f'- **Gerado em:** {generated.strftime("%d/%m/%Y %H:%M")}',
              f"- **Período registrado:** {events[0].get('t', '?')[:19].replace('T', ' ')} até {events[-1].get('t', '?')[:19].replace('T', ' ')}" if events else '- **Período registrado:** (sem eventos)',
              f"- **Versão do app:** {', '.join(sorted({str(s.get('app')) for s in sessions})) or '?'}",
-             f'- **Sessões:** {len(sessions)} • **encerramentos inesperados:** {len(unexpected)}',
+             f'- **Sessões:** {len(sessions)} • **sessões sem fechamento registrado:** {len(unexpected)}',
              f"- **Ações:** {kinds.get('clique', 0)} cliques, {kinds.get('tecla', 0)} atalhos de teclado • **jobs:** {len(jobs)} ({sum(1 for j in jobs if j.get('sucesso'))} ok, {sum(1 for j in jobs if not j.get('sucesso'))} com falha)",
              f"- **Erros e falhas:** {len(errors)} • **notas do testador:** {len(notes)}", '']
     if not events:
@@ -443,8 +453,12 @@ def build_report(events: list[dict], environment: str = '', fatal: str = '', gen
         lines += ['## Notas do testador', '']
         lines += [f"- `{_time(n.get('t'))}` {n.get('texto')}" for n in notes] + ['']
     if unexpected:
-        lines += ['## Encerramentos inesperados', '']
-        lines += [f"- `{u.get('t', '')[:19]}` sessão anterior {u.get('sessao_anterior')} (iniciada em {u.get('iniciada_em')}) não fechou normalmente" for u in unexpected] + ['']
+        lines += ['## Sessões sem fechamento registrado', '',
+                  'O app não chegou a registrar o fim da sessão. Desligar ou reiniciar o PC sem fechar o app pelo menu da bandeja (versões antes da 1.1.2) conta aqui; compare o «último sinal» com a hora em que você desligou. Uma falha real aparece em «Erros e falhas».', '']
+        for u in unexpected:
+            seen = f", último sinal {_time(u.get('ultimo_sinal'))}" if u.get('ultimo_sinal') else ''
+            lines.append(f"- `{u.get('t', '')[:19]}` sessão anterior {u.get('sessao_anterior')} (iniciada em {u.get('iniciada_em')}{seen}) não fechou normalmente")
+        lines.append('')
     if fatal:
         lines += ['## Falha fatal registrada pelo Python (faulthandler)', '', '```', fatal, '```', '']
     # erros agrupados, cada um com o que aconteceu antes

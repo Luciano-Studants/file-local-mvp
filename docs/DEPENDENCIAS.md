@@ -51,3 +51,6 @@ O app confere isto sozinho (`mediatools.build_info`, `python tools/doctor.py`); 
 Rodar `pip-audit -r requirements.txt` a cada atualização de dependência (a CI faz de forma informativa). 06/11/2026: pypdf 6.21.1 tinha 10 avisos, corrigidos em **6.21.4** (atualizado). A 7.0.0 existe, mas é versão principal nova: avaliar só com uma rodada completa de testes do PDF.
 
 Regra: pacote novo só entra com versão fixada, licença conferida (compatível com GPL-3.0-only, sem AGPL), registro em `THIRD_PARTY_NOTICES.md` e teste.
+
+## Avisos de segurança aceitos
+- **CVE-2026-137940 (Pillow, `ImageMath`):** estouro de inteiro em divisão/módulo do `ImageMath`; sem versão corrigida publicada em 30/12/2026. O Arquivo Local **não usa `ImageMath`** (teste em `tests/test_ajustes_1_1_2.py`), então não é explorável por arquivo de imagem. A CI ignora só esse aviso (`--ignore-vuln` em `.github/workflows/ci.yml`); remover quando sair a correção.

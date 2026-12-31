@@ -23,7 +23,7 @@ import importlib
 import tool_registry
 import formtools
 
-VERSION = '1.1.1'
+VERSION = '1.1.2'
 MAX_BYTES = 100 * 1024 * 1024
 AUDIO_MAX_BYTES = 512 * 1024 * 1024      # áudio e vídeo de entrada (o arquivo é lido em fluxo pelo FFmpeg, não carregado na memória)
 AUDIO_CONVERT='Convert Audio'
@@ -37,6 +37,7 @@ AUDIO_VIZ='Audio Visualizer'
 AUDIO_TARGETS=(AUDIO_CONVERT,AUDIO_TAGS,AUDIO_CHANNELS,AUDIO_TRIM,AUDIO_NORM,AUDIO_COMPRESS,AUDIO_BLEEP,AUDIO_VIZ)
 RUN_NOTES=[]      # avisos medidos durante o job (fase, clipping…): o worker os devolve junto das saídas e a interface os soma ao relatório
 MAX_PIXELS = 40_000_000
+MAX_INPUT_PIXELS = 120_000_000   # imagem de ENTRADA (a de saída segue em MAX_PIXELS); cartazes e fotos grandes de designer
 MAX_OUTPUT = 512 * 1024 * 1024
 COLLAGE_MIN, COLLAGE_MAX = 2, 12
 AI_INPUTS = {'.ai'}                   # Adobe Illustrator com parte de PDF: desenhado pelo PDFium (ver illustrator.py)
@@ -204,7 +205,9 @@ def source_file(raw, max_bytes=MAX_BYTES):
     s=p.lstat()
     if not stat.S_ISREG(s.st_mode) or p.is_symlink() or getattr(s,'st_file_attributes',0)&0x400:
         raise ConversionError('Escolha um arquivo comum, não uma pasta, atalho ou dispositivo.')
-    if s.st_size==0 or s.st_size>max_bytes: raise ConversionError(f'Os arquivos não podem estar vazios nem passar de {max_bytes//(1024*1024)} MiB.')
+    limit=max_bytes//(1024*1024)
+    if s.st_size==0: raise ConversionError(f'«{p.name}» está vazio (0 bytes); escolha um arquivo com conteúdo.')
+    if s.st_size>max_bytes: raise ConversionError(f'«{p.name}» tem {s.st_size/(1024*1024):.0f} MiB e o limite desta ferramenta é {limit} MiB; escolha um arquivo menor ou reduza-o antes.')
     return checked_resolve(p, s)
 
 def checked_resolve(path, before):
@@ -326,24 +329,54 @@ def heif_needed(path):
     if Path(str(path)).suffix.lower() in HEIF_INPUTS and not heif_register():
         raise ConversionError('Para abrir HEIC/HEIF instale o pacote pillow-heif (pip install -r requirements.txt).')
 
+def available_memory():
+    """Memória livre em bytes, ou None se o sistema não disser (só leitura local, sem rede)."""
+    try:
+        if os.name=='nt':
+            import ctypes
+            class _Status(ctypes.Structure):
+                _fields_=[('length',ctypes.c_ulong),('load',ctypes.c_ulong),('total',ctypes.c_ulonglong),('avail',ctypes.c_ulonglong),
+                          ('totalpage',ctypes.c_ulonglong),('availpage',ctypes.c_ulonglong),('totalvirt',ctypes.c_ulonglong),
+                          ('availvirt',ctypes.c_ulonglong),('availext',ctypes.c_ulonglong)]
+            status=_Status(); status.length=ctypes.sizeof(_Status)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(status)): return int(status.avail)
+            return None
+        with open('/proc/meminfo',encoding='ascii') as handle:
+            for line in handle:
+                if line.startswith('MemAvailable:'): return int(line.split()[1])*1024
+    except Exception:
+        return None
+    return None
+
+def check_input_size(width,height,name=''):
+    """Recusa imagem de entrada grande demais ou que não caberia na memória livre (pico ≈ 16 bytes por pixel)."""
+    pixels=width*height
+    label=f'«{name}» tem ' if name else 'A imagem tem '
+    if pixels>MAX_INPUT_PIXELS:
+        raise ConversionError(f'{label}{width} × {height} px ({pixels/1e6:.0f} megapixels), acima do limite de {MAX_INPUT_PIXELS//1_000_000} megapixels. Reduza a imagem em outro programa e tente de novo.')
+    free=available_memory()
+    need=pixels*16
+    if free is not None and need>free*0.85:
+        raise ConversionError(f'{label}{width} × {height} px ({pixels/1e6:.0f} megapixels) e o computador tem pouca memória livre agora (precisa de ≈{need/2**30:.1f} GiB, há {free/2**30:.1f} GiB). Feche outros programas e tente de novo.')
+
 def open_image(p):
     if Path(p).suffix.lower() in VECTOR_INPUTS: return open_vector(p)
     heif_needed(p)
     from PIL import Image, ImageOps
-    Image.MAX_IMAGE_PIXELS=MAX_PIXELS
+    Image.MAX_IMAGE_PIXELS=MAX_INPUT_PIXELS*2
     warnings.simplefilter('error', Image.DecompressionBombWarning)
     try: opened=Image.open(p)
-    except (Image.DecompressionBombWarning,Image.DecompressionBombError): raise ConversionError('A imagem excede 40 megapixels.')
+    except (Image.DecompressionBombWarning,Image.DecompressionBombError): raise ConversionError(f'A imagem passa do limite de {MAX_INPUT_PIXELS//1_000_000} megapixels.')
     except (Image.UnidentifiedImageError,SyntaxError,ValueError,OSError,EOFError,struct.error) as error:
         raise ConversionError(f'«{Path(p).name}» não é uma imagem que o Arquivo Local consiga abrir (arquivo corrompido, de outro tipo ou com a extensão trocada).') from error
     try:
         with opened as im:
-            if im.width*im.height>MAX_PIXELS: raise ConversionError('A imagem excede 40 megapixels.')
+            check_input_size(im.width,im.height,Path(p).name)
             if getattr(im,'n_frames',1)!=1: raise ConversionError('Imagens animadas ou com várias páginas não são suportadas; use uma imagem de quadro único.')
             im.load()
             result=ImageOps.exif_transpose(im).copy()
     except ConversionError: raise
-    except (Image.DecompressionBombWarning,Image.DecompressionBombError): raise ConversionError('A imagem excede 40 megapixels.')
+    except (Image.DecompressionBombWarning,Image.DecompressionBombError): raise ConversionError(f'A imagem passa do limite de {MAX_INPUT_PIXELS//1_000_000} megapixels.')
     except (SyntaxError,ValueError,OSError,EOFError,struct.error,OverflowError) as error:
         raise ConversionError(f'«{Path(p).name}» está truncada ou danificada e não pôde ser lida por inteiro; nada foi salvo.') from error
     return normalize_mode(result)
@@ -1093,7 +1126,7 @@ def inspect_metadata(path):
     rows=[];sensitive=[]
     try:
         from PIL import Image
-        Image.MAX_IMAGE_PIXELS=MAX_PIXELS
+        Image.MAX_IMAGE_PIXELS=MAX_INPUT_PIXELS*2
         heif_needed(path)
         with Image.open(source_file(path)) as im:
             rows.append(('Formato',f'{im.format or "?"} · {im.width} × {im.height} px · modo {im.mode}'))

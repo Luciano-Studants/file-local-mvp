@@ -346,7 +346,8 @@ class FeaturePanel(QMainWindow):
         self.progress.setTextVisible(False)
         footer_layout.addWidget(self.progress)
         self.cancel_button = QPushButton('Cancelar')
-        self.cancel_button.clicked.connect(self.controller.cancel_current)
+        self.cancel_button.setToolTip('Interrompe a tarefa atual e descarta o que ainda está na fila.')
+        self.cancel_button.clicked.connect(self.controller.cancel_all)
         footer_layout.addWidget(self.cancel_button)
         outer.addWidget(self.footer)
 

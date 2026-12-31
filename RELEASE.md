@@ -1,3 +1,13 @@
+# Arquivo Local 1.1.2 — Imagens grandes, cancelar lote e log mais fiel
+
+## Novidades da 1.1.2 (achados do log de 16 dias de uso real)
+- **Imagens grandes:** o limite de **entrada** subiu de 40 para **120 megapixels** (cartazes e fotos de designer). Antes, uma imagem de 41 MP era recusada sem alternativa. Antes de abrir, o app confere a memória livre e, se faltar, explica quanto precisa. A **saída** gerada (colagem, redimensionar, tela) segue limitada a 40 MP. A mensagem agora diz o tamanho da imagem e o limite.
+- **Cancelar** passa a descartar o lote inteiro: antes cada clique cancelava só o arquivo atual e o próximo começava (7 arquivos = 7 cliques).
+- **Mensagens mais claras:** arquivo grande demais diz o **nome, o tamanho e o limite** da ferramenta; arquivo vazio diz o nome; HTML de site compilado (React, Vue…) explica que o texto vem de JavaScript e sugere salvar como PDF.
+- **Diagnóstico (Configuração → Sobre):** no app instalado, Pillow, PySide6, openpyxl e python-pptx apareciam como «não instalada» sem ser verdade; agora o app confere se o módulo importa.
+- **Modo de Desenvolvedor:** desligar/reiniciar o PC ou sair da conta agora fecha a sessão do log normalmente (antes quase toda sessão aparecia como «encerramento inesperado»). O app grava um sinal de vida por minuto; se cair de verdade, o relatório mostra o «último sinal». O título do relatório mudou para «Sessões sem fechamento registrado».
+- Inclui tudo da 1.1.1 (abaixo), que não chegou a ser publicada.
+
 # Arquivo Local 1.1.1 — Log do Modo de Desenvolvedor mais limpo
 
 ## Novidades da 1.1.1

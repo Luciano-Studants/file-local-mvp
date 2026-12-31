@@ -28,13 +28,25 @@ def mask_home(text: str) -> str:
     return text
 
 
+IMPORT_NAMES = {'Pillow': 'PIL', 'PySide6-Essentials': 'PySide6', 'python-pptx': 'pptx'}
+
+
 def _library_versions() -> dict[str, str]:
+    """Versão pelos metadados; no app empacotado (PyInstaller) eles podem faltar, então confere se o módulo importa."""
     found = {}
     for name in LIBRARIES:
         try:
             found[name] = importlib.metadata.version(name)
+            continue
         except importlib.metadata.PackageNotFoundError:
+            pass
+        module = IMPORT_NAMES.get(name, name.replace('-', '_'))
+        try:
+            loaded = importlib.import_module(module)
+        except Exception:
             found[name] = 'não instalada'
+            continue
+        found[name] = str(getattr(loaded, '__version__', '') or getattr(loaded, 'VERSION', '') or 'instalada (versão não informada)')
     return found
 
 

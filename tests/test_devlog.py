@@ -88,6 +88,27 @@ class LogTests(DevlogBase):
         events = devlog.read_events(self.folder)
         self.assertIn('encerramento_inesperado', [e['tipo'] for e in events])
 
+    def test_sinal_de_vida_grava_o_ultimo_instante_e_aparece_na_queda(self):
+        devlog.enable(self.folder)
+        with mock.patch.object(devlog, '_now', return_value='2026-12-30T10:00:00.000-03:00'):
+            devlog.heartbeat()
+        state = json.loads((self.folder / devlog.STATE).read_text(encoding='utf-8'))
+        self.assertEqual(state['ultimo'], '2026-12-30T10:00:00.000-03:00')
+        self.assertFalse(state['limpa'])
+        devlog.uninstall_hooks()
+        devlog._state['handle'].close(); devlog._state['fatal'].close()
+        devlog._state.update({'handle': None, 'session': None, 'fatal': None})
+        devlog.enable(self.folder)
+        events = [e for e in devlog.read_events(self.folder) if e['tipo'] == 'encerramento_inesperado']
+        self.assertEqual(events[0]['ultimo_sinal'], '2026-12-30T10:00:00.000-03:00')
+        report = devlog.build_report(devlog.read_events(self.folder))
+        self.assertIn('Sessões sem fechamento registrado', report)
+        self.assertIn('último sinal', report)
+
+    def test_heartbeat_sem_sessao_nao_faz_nada(self):
+        devlog.heartbeat()
+        self.assertFalse((self.folder / devlog.STATE).exists())
+
     def test_encerramento_normal_nao_acusa_queda(self):
         devlog.enable(self.folder); devlog.disable('ok')
         devlog.enable(self.folder)
@@ -358,6 +379,14 @@ class TrayWiringTests(DevlogBase):
         import devlog_qt as qt
         if devlog.is_enabled():
             qt.uninstall(controller.app); devlog.disable('teste')
+
+    def test_fim_de_sessao_do_sistema_fecha_o_log_sem_acusar_queda(self):
+        controller, _ = self.build(Settings(dev_mode=True))
+        self.assertTrue(devlog.is_enabled())
+        controller._on_system_end()
+        self.assertFalse(devlog.is_enabled())
+        devlog.enable(self.folder)
+        self.assertNotIn('encerramento_inesperado', [e['tipo'] for e in devlog.read_events(self.folder)])
 
     def test_comeca_desligado_e_sem_indicador(self):
         controller, _ = self.build(Settings())

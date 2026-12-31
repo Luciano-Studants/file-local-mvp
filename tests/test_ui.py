@@ -335,6 +335,50 @@ class RadialUITests(unittest.TestCase):
             self.app.processEvents()
             self.assertIsNone(controller.active_job)
 
+    def test_cancel_all_discards_the_whole_queue(self):
+        class FakeTask(QObject):
+            completed = Signal(bool, str, list)
+            finished = Signal()
+
+            def __init__(self, paths, target, options):
+                super().__init__()
+                self.paths, self.target, self.options = paths, target, options
+                self.cancelled = False
+                self.running = False
+
+            def start(self):
+                self.running = True
+
+            def isRunning(self):
+                return self.running
+
+            def request_cancel(self):
+                self.cancelled = True
+
+            def complete(self, outputs):
+                self.completed.emit(True, 'Concluído', outputs)
+                self.running = False
+                self.finished.emit()
+
+        controller = JobController()
+        created = []
+        def factory(paths, target, options):
+            task = FakeTask(paths, target, options)
+            created.append(task)
+            return task
+        with patch('tray_app.ConversionTask', side_effect=factory):
+            self.assertTrue(controller.start_job([r'C:\Test\one.png'], 'JPEG'))
+            self.assertTrue(controller.start_job([r'C:\Test\two.png', r'C:\Test\three.png'], 'PNG'))
+            self.assertEqual(len(controller.pending_jobs), 2)
+            self.assertTrue(controller.cancel_all())
+            self.assertTrue(created[0].cancelled)
+            self.assertEqual(len(controller.pending_jobs), 0)
+            created[0].complete([])
+            self.app.processEvents()
+            self.assertIsNone(controller.active_job)
+            self.assertEqual(len(created), 1)
+            self.assertFalse(controller.cancel_all())
+
     def test_queue_panel_shows_busy_state_and_keeps_enqueue_enabled(self):
         controller = JobController()
         panel = FeaturePanel(controller)
